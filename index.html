@@ -333,6 +333,9 @@
     .skin.equipped { border-color: var(--accent-gold); }
     .skin:disabled { opacity: 0.5; cursor: default; }
     .mission { background: #182030; border: 1px solid #2a3752; border-radius: 10px; padding: 10px; margin-top: 10px; text-align: left; font-size: 14px; }
+    .menu-list { display: flex; flex-direction: column; gap: 10px; max-width: 280px; padding-top: 40px; }
+    .menu-list .btn { justify-content: center; }
+    .btn-continue[hidden] { display: none; }
     .swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #94a3b8; }
 
     /* Pantallas compactas en móvil para que quepan sobre el lienzo */
@@ -380,14 +383,9 @@
       <div class="hud-stat">🏆 <span id="hud-record" class="hud-val">0000</span></div>
       <div class="hud-stat">🪙 <span id="hud-coins" class="hud-val">0</span></div>
       <button id="btn-pause" class="btn-small-toggle" aria-label="Pausa">⏸</button>
+      <button id="btn-menu" class="btn-small-toggle">☰ Menú</button>
     </div>
 
-    <div class="hud">
-      <button id="btn-shop" class="btn-small-toggle">🛒 Tienda</button>
-      <button id="btn-missions" class="btn-small-toggle">🎯 Misiones</button>
-      <button id="btn-music" class="btn-small-toggle">🎵 Sí</button>
-      <button id="btn-vibe" class="btn-small-toggle">📳 Sí</button>
-    </div>
 
     <!-- Contenedor del Lienzo y Overlays -->
     <div class="canvas-container" id="canvas-container">
@@ -405,6 +403,7 @@
         <button id="btn-start" class="btn">
           <span>▶ INICIAR JUEGO</span>
         </button>
+        <button class="btn btn-continue" style="margin-top: 8px;" hidden></button>
         <div class="controls-hint">
           Usa <span class="key-badge">WASD</span> o <span class="key-badge">Flechas</span> para moverte<br>
           Presiona <span class="key-badge">Espacio</span> para soltar una bomba
@@ -425,6 +424,7 @@
         <button id="btn-restart" class="btn">
           <span>🔄 INTENTAR DE NUEVO</span>
         </button>
+        <button class="btn btn-continue" style="margin-top: 8px;" hidden></button>
         <button class="btn-small-toggle btn-share" style="margin-top: 8px;">📤 Compartir puntuación</button>
       </div>
 
@@ -477,6 +477,17 @@
     </div>
   </div>
 
+  <div id="menu" class="shop hidden">
+    <div class="shop-box menu-list">
+      <div class="game-title">Menú</div>
+      <button id="btn-shop" class="btn">🛒 Tienda</button>
+      <button id="btn-missions" class="btn">🎯 Misiones</button>
+      <button id="btn-music" class="btn">🎵 Música: sí</button>
+      <button id="btn-vibe" class="btn">📳 Vibración: sí</button>
+      <button id="btn-menu-close" class="btn-small-toggle">Cerrar</button>
+    </div>
+  </div>
+
   <main class="guide">
     <h1 style="font-size: 20px; color: var(--text-light);">Flame Slime Bomber: juego de bombas online y gratis</h1>
     <p>Controlas a un slime de fuego en un laberinto lleno de bloques y slimes azules. Coloca bombas para abrirte camino y elimina a todos los enemigos para pasar de nivel. Se juega en el navegador, en ordenador o en móvil, sin instalar nada.</p>
@@ -510,6 +521,8 @@
 
     <h2>Mundos y misiones</h2>
     <p>Cada 5 niveles cambia el mundo: Mazmorra, Hielo, Lava y Bosque, cada uno con su jefe. Además, cada día hay tres misiones que dan monedas.</p>
+
+    <p>Cuando llegas a un mundo nuevo, puedes continuar desde él en tus próximas partidas.</p>
 
     <h2>Puntuación</h2>
     <p>Bloque roto: 20 puntos. Potenciador: 75. Slime azul: 150. Nivel superado: 500. Tu récord se guarda en este navegador.</p>
@@ -664,8 +677,8 @@
     try { Object.assign(prefs, JSON.parse(localStorage.getItem('fsb-ajustes'))); } catch (e) {}
     function savePrefs() {
       try { localStorage.setItem('fsb-ajustes', JSON.stringify(prefs)); } catch (e) {}
-      document.getElementById('btn-music').textContent = prefs.music ? '🎵 Sí' : '🎵 No';
-      document.getElementById('btn-vibe').textContent = prefs.vibe ? '📳 Sí' : '📳 No';
+      document.getElementById('btn-music').textContent = prefs.music ? '🎵 Música: sí' : '🎵 Música: no';
+      document.getElementById('btn-vibe').textContent = prefs.vibe ? '📳 Vibración: sí' : '📳 Vibración: no';
     }
     function vibrate(ms) { if (prefs.vibe && navigator.vibrate) navigator.vibrate(ms); }
 
@@ -713,6 +726,25 @@
       }
       try { localStorage.setItem('fsb-misiones', JSON.stringify(daily)); } catch (e) {}
     }
+    let checkpoint = 1; // primer nivel del mundo más avanzado alcanzado
+    let startLevel = 1;
+    try { checkpoint = Number(localStorage.getItem('fsb-avance')) || 1; } catch (e) {}
+    function updateContinue() {
+      const name = WORLDS[Math.floor((checkpoint - 1) / 5) % WORLDS.length].name;
+      document.querySelectorAll('.btn-continue').forEach(b => {
+        b.hidden = checkpoint === 1;
+        b.textContent = `⏩ ${name} (nivel ${checkpoint})`;
+      });
+    }
+    function saveCheckpoint() {
+      const first = Math.floor((level - 1) / 5) * 5 + 1;
+      if (first <= checkpoint) return;
+      checkpoint = first;
+      try { localStorage.setItem('fsb-avance', checkpoint); } catch (e) {}
+      updateContinue();
+    }
+    function closeMenu() { document.getElementById('menu').classList.add('hidden'); }
+
     function openMissions() {
       if (gameState === 'PLAYING') togglePause();
       releaseKeys();
@@ -936,6 +968,7 @@
 
     function setupInput() {
       window.addEventListener('keydown', (e) => {
+        if (!document.getElementById('menu').classList.contains('hidden')) { if (e.code === 'Escape') closeMenu(); return; }
         if (shopOpen()) { if (e.code === 'Escape') closeShop(); return; }
         if (!document.getElementById('missions').classList.contains('hidden')) { if (e.code === 'Escape') closeMissions(); return; }
         if (e.code === 'KeyE') { detonateRemote(); return; }
@@ -1007,9 +1040,17 @@
       });
 
       // Botones de pantallas
-      document.getElementById('btn-shop').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openShop(); });
+      document.getElementById('btn-menu').addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        sound.init();
+        if (gameState === 'PLAYING') togglePause();
+        releaseKeys();
+        document.getElementById('menu').classList.remove('hidden');
+      });
+      document.getElementById('btn-menu-close').addEventListener('click', closeMenu);
+      document.getElementById('btn-shop').addEventListener('click', () => { closeMenu(); openShop(); });
       document.getElementById('btn-shop-close').addEventListener('click', closeShop);
-      document.getElementById('btn-missions').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openMissions(); });
+      document.getElementById('btn-missions').addEventListener('click', () => { closeMenu(); openMissions(); });
       document.getElementById('btn-missions-close').addEventListener('click', closeMissions);
       document.getElementById('btn-music').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); prefs.music = !prefs.music; savePrefs(); });
       document.getElementById('btn-vibe').addEventListener('click', (e) => { e.currentTarget.blur(); prefs.vibe = !prefs.vibe; savePrefs(); vibrate(40); });
@@ -1025,6 +1066,8 @@
       });
       document.getElementById('btn-start').addEventListener('click', () => { sound.init(); startGame(); });
       document.getElementById('btn-restart').addEventListener('click', () => { sound.init(); restartGame(); });
+      document.querySelectorAll('.btn-continue').forEach(b => b.addEventListener('click', () => { sound.init(); startGame(checkpoint); }));
+      updateContinue();
       document.getElementById('btn-next').addEventListener('click', () => { sound.init(); nextLevel(); });
     }
 
@@ -1106,7 +1149,8 @@
       }
 
       floatingTexts.push({ text: `${world().name} · Nivel ${level}`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 60, color: '#f1f5f9', life: 2.0 });
-      mission('level', level);
+      if (startLevel === 1) mission('level', level);
+      saveCheckpoint();
       updateHUD();
     }
 
@@ -1138,13 +1182,13 @@
       }
     }
 
-    function startGame() {
+    function startGame(from = 1) {
       gameState = 'PLAYING';
       score = 0;
       lives = 3;
-      level = 1;
-      player.maxBombs = 1;
-      player.fireRange = 1;
+      level = startLevel = from;
+      // Al continuar se empieza con algo de ventaja
+      player.maxBombs = player.fireRange = from > 1 ? 2 : 1;
       player.speed = 3.2;
       player.kick = player.shield = player.remote = false;
       document.getElementById('t-remote').hidden = true;
