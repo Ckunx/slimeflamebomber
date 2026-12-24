@@ -333,6 +333,11 @@
     .skin.equipped { border-color: var(--accent-gold); }
     .skin:disabled { opacity: 0.5; cursor: default; }
     .mission { background: #182030; border: 1px solid #2a3752; border-radius: 10px; padding: 10px; margin-top: 10px; text-align: left; font-size: 14px; }
+    .menu-list { display: flex; flex-direction: column; gap: 10px; max-width: 280px; padding-top: 40px; }
+    .menu-list .btn { justify-content: center; }
+    .btn-continue[hidden] { display: none; }
+    .tutorial { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: space-between; background: rgba(7, 10, 16, 0.9); border: 1px solid var(--accent-gold); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; }
+    .tutorial[hidden] { display: none; }
     .swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #94a3b8; }
 
     /* Pantallas compactas en móvil para que quepan sobre el lienzo */
@@ -380,18 +385,18 @@
       <div class="hud-stat">🏆 <span id="hud-record" class="hud-val">0000</span></div>
       <div class="hud-stat">🪙 <span id="hud-coins" class="hud-val">0</span></div>
       <button id="btn-pause" class="btn-small-toggle" aria-label="Pausa">⏸</button>
+      <button id="btn-menu" class="btn-small-toggle">☰ Menú</button>
     </div>
 
-    <div class="hud">
-      <button id="btn-shop" class="btn-small-toggle">🛒 Tienda</button>
-      <button id="btn-missions" class="btn-small-toggle">🎯 Misiones</button>
-      <button id="btn-music" class="btn-small-toggle">🎵 Sí</button>
-      <button id="btn-vibe" class="btn-small-toggle">📳 Sí</button>
-    </div>
 
     <!-- Contenedor del Lienzo y Overlays -->
     <div class="canvas-container" id="canvas-container">
       <canvas id="gameCanvas" width="560" height="411"></canvas>
+
+      <div id="tutorial" class="tutorial" hidden>
+        <span id="tutorial-text"></span>
+        <button id="tutorial-skip" class="btn-small-toggle">Saltar</button>
+      </div>
 
       <!-- Pantalla de Inicio -->
       <div id="screen-start" class="overlay-screen">
@@ -405,6 +410,7 @@
         <button id="btn-start" class="btn">
           <span>▶ INICIAR JUEGO</span>
         </button>
+        <button class="btn btn-continue" style="margin-top: 8px;" hidden></button>
         <div class="controls-hint">
           Usa <span class="key-badge">WASD</span> o <span class="key-badge">Flechas</span> para moverte<br>
           Presiona <span class="key-badge">Espacio</span> para soltar una bomba
@@ -425,6 +431,7 @@
         <button id="btn-restart" class="btn">
           <span>🔄 INTENTAR DE NUEVO</span>
         </button>
+        <button class="btn btn-continue" style="margin-top: 8px;" hidden></button>
         <button class="btn-small-toggle btn-share" style="margin-top: 8px;">📤 Compartir puntuación</button>
       </div>
 
@@ -477,6 +484,17 @@
     </div>
   </div>
 
+  <div id="menu" class="shop hidden">
+    <div class="shop-box menu-list">
+      <div class="game-title">Menú</div>
+      <button id="btn-shop" class="btn">🛒 Tienda</button>
+      <button id="btn-missions" class="btn">🎯 Misiones</button>
+      <button id="btn-music" class="btn">🎵 Música: sí</button>
+      <button id="btn-vibe" class="btn">📳 Vibración: sí</button>
+      <button id="btn-menu-close" class="btn-small-toggle">Cerrar</button>
+    </div>
+  </div>
+
   <main class="guide">
     <h1 style="font-size: 20px; color: var(--text-light);">Flame Slime Bomber: juego de bombas online y gratis</h1>
     <p>Controlas a un slime de fuego en un laberinto lleno de bloques y slimes azules. Coloca bombas para abrirte camino y elimina a todos los enemigos para pasar de nivel. Se juega en el navegador, en ordenador o en móvil, sin instalar nada.</p>
@@ -489,7 +507,7 @@
       <li>Los muros de piedra resisten las explosiones; los bloques de ladrillo se rompen.</li>
       <li>Las bombas son sólidas: no puedes atravesarlas.</li>
       <li>Los enemigos te persiguen. Desde el nivel 2 aparecen los verdes rápidos, en el 3 los grises que aguantan dos explosiones y en el 4 los fantasmas morados que atraviesan bloques.</li>
-      <li>Cada 5 niveles aparece un jefe: necesita cinco explosiones y suelta un enemigo cada vez que aguanta un golpe.</li>
+      <li>Cada 5 niveles aparece un jefe: necesita cuatro explosiones y suelta un enemigo cada vez que aguanta un golpe.</li>
       <li>Tu propio fuego también te hace daño. Empiezas con 3 vidas.</li>
     </ul>
 
@@ -510,6 +528,8 @@
 
     <h2>Mundos y misiones</h2>
     <p>Cada 5 niveles cambia el mundo: Mazmorra, Hielo, Lava y Bosque, cada uno con su jefe. Además, cada día hay tres misiones que dan monedas.</p>
+
+    <p>Cuando llegas a un mundo nuevo, puedes continuar desde él en tus próximas partidas.</p>
 
     <h2>Puntuación</h2>
     <p>Bloque roto: 20 puntos. Potenciador: 75. Slime azul: 150. Nivel superado: 500. Tu récord se guarda en este navegador.</p>
@@ -664,8 +684,8 @@
     try { Object.assign(prefs, JSON.parse(localStorage.getItem('fsb-ajustes'))); } catch (e) {}
     function savePrefs() {
       try { localStorage.setItem('fsb-ajustes', JSON.stringify(prefs)); } catch (e) {}
-      document.getElementById('btn-music').textContent = prefs.music ? '🎵 Sí' : '🎵 No';
-      document.getElementById('btn-vibe').textContent = prefs.vibe ? '📳 Sí' : '📳 No';
+      document.getElementById('btn-music').textContent = prefs.music ? '🎵 Música: sí' : '🎵 Música: no';
+      document.getElementById('btn-vibe').textContent = prefs.vibe ? '📳 Vibración: sí' : '📳 Vibración: no';
     }
     function vibrate(ms) { if (prefs.vibe && navigator.vibrate) navigator.vibrate(ms); }
 
@@ -713,6 +733,55 @@
       }
       try { localStorage.setItem('fsb-misiones', JSON.stringify(daily)); } catch (e) {}
     }
+    let checkpoint = 1; // primer nivel del mundo más avanzado alcanzado
+    let startLevel = 1;
+    try { checkpoint = Number(localStorage.getItem('fsb-avance')) || 1; } catch (e) {}
+    function updateContinue() {
+      const name = WORLDS[Math.floor((checkpoint - 1) / 5) % WORLDS.length].name;
+      document.querySelectorAll('.btn-continue').forEach(b => {
+        b.hidden = checkpoint === 1;
+        b.textContent = `⏩ ${name} (nivel ${checkpoint})`;
+      });
+    }
+    function saveCheckpoint() {
+      const first = Math.floor((level - 1) / 5) * 5 + 1;
+      if (first <= checkpoint) return;
+      checkpoint = first;
+      try { localStorage.setItem('fsb-avance', checkpoint); } catch (e) {}
+      updateContinue();
+    }
+    function closeMenu() { document.getElementById('menu').classList.add('hidden'); }
+
+    // --- TUTORIAL: solo la primera vez; los enemigos esperan quietos ---
+    let tutorial = 0;
+    let tutorialStart = null;
+    function setTutorial(step) {
+      tutorial = step;
+      const texts = ['', '1/3 · Muévete con la cruceta o las flechas', '2/3 · Pon una bomba (botón o Espacio)', '3/3 · ¡Aléjate! Escóndete tras una esquina'];
+      document.getElementById('tutorial').hidden = step === 0;
+      document.getElementById('tutorial-text').textContent = texts[step];
+    }
+    function endTutorial() {
+      setTutorial(0);
+      player.invulnerable = 2;
+      try { localStorage.setItem('fsb-tutorial', '1'); } catch (e) {}
+    }
+    function maybeStartTutorial() {
+      let done = false;
+      try { done = !!localStorage.getItem('fsb-tutorial'); } catch (e) {}
+      if (done || level !== 1) { setTutorial(0); return; }
+      tutorialStart = { x: player.x, y: player.y };
+      setTutorial(1);
+    }
+    function updateTutorial() {
+      if (tutorial === 1 && Math.hypot(player.x - tutorialStart.x, player.y - tutorialStart.y) > 0.8) setTutorial(2);
+      else if (tutorial === 2 && bombs.length) setTutorial(3);
+      else if (tutorial === 3 && !bombs.length && !fireParticles.length) {
+        floatingTexts.push({ text: '¡Listo! A por ellos 🔥', x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, color: '#fde047', life: 2.0 });
+        endTutorial();
+      }
+    }
+
     function openMissions() {
       if (gameState === 'PLAYING') togglePause();
       releaseKeys();
@@ -936,6 +1005,7 @@
 
     function setupInput() {
       window.addEventListener('keydown', (e) => {
+        if (!document.getElementById('menu').classList.contains('hidden')) { if (e.code === 'Escape') closeMenu(); return; }
         if (shopOpen()) { if (e.code === 'Escape') closeShop(); return; }
         if (!document.getElementById('missions').classList.contains('hidden')) { if (e.code === 'Escape') closeMissions(); return; }
         if (e.code === 'KeyE') { detonateRemote(); return; }
@@ -1007,9 +1077,18 @@
       });
 
       // Botones de pantallas
-      document.getElementById('btn-shop').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openShop(); });
+      document.getElementById('btn-menu').addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        sound.init();
+        if (gameState === 'PLAYING') togglePause();
+        releaseKeys();
+        document.getElementById('menu').classList.remove('hidden');
+      });
+      document.getElementById('tutorial-skip').addEventListener('click', (e) => { e.currentTarget.blur(); endTutorial(); });
+      document.getElementById('btn-menu-close').addEventListener('click', closeMenu);
+      document.getElementById('btn-shop').addEventListener('click', () => { closeMenu(); openShop(); });
       document.getElementById('btn-shop-close').addEventListener('click', closeShop);
-      document.getElementById('btn-missions').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openMissions(); });
+      document.getElementById('btn-missions').addEventListener('click', () => { closeMenu(); openMissions(); });
       document.getElementById('btn-missions-close').addEventListener('click', closeMissions);
       document.getElementById('btn-music').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); prefs.music = !prefs.music; savePrefs(); });
       document.getElementById('btn-vibe').addEventListener('click', (e) => { e.currentTarget.blur(); prefs.vibe = !prefs.vibe; savePrefs(); vibrate(40); });
@@ -1025,6 +1104,8 @@
       });
       document.getElementById('btn-start').addEventListener('click', () => { sound.init(); startGame(); });
       document.getElementById('btn-restart').addEventListener('click', () => { sound.init(); restartGame(); });
+      document.querySelectorAll('.btn-continue').forEach(b => b.addEventListener('click', () => { sound.init(); startGame(checkpoint); }));
+      updateContinue();
       document.getElementById('btn-next').addEventListener('click', () => { sound.init(); nextLevel(); });
     }
 
@@ -1092,7 +1173,7 @@
       // Reiniciar posición del jugador
       player.x = 1.5;
       player.y = 1.5;
-      player.invulnerable = 1.5; // Escudo temporal al reaparecer
+      player.invulnerable = 2.5; // Escudo temporal al empezar el nivel
 
       // Generar Slimes Azules enemigos según el nivel
       enemies = [];
@@ -1106,7 +1187,8 @@
       }
 
       floatingTexts.push({ text: `${world().name} · Nivel ${level}`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 60, color: '#f1f5f9', life: 2.0 });
-      mission('level', level);
+      if (startLevel === 1) mission('level', level);
+      saveCheckpoint();
       updateHUD();
     }
 
@@ -1116,7 +1198,7 @@
         const c = Math.floor(Math.random() * (COLS - 2)) + 1;
         const r = Math.floor(Math.random() * (ROWS - 2)) + 1;
         const dist = Math.hypot(c - player.x, r - player.y);
-        if (grid[r][c] === TILE_EMPTY && dist > 4) {
+        if (grid[r][c] === TILE_EMPTY && dist > 5) {
           // Tipos nuevos según el nivel: rápido (2), duro (3) y fantasma (4)
           const tipos = ['normal', 'rapido', 'duro', 'fantasma'].slice(0, Math.min(level, 4));
           const type = forcedType || tipos[enemies.length % tipos.length];
@@ -1138,13 +1220,13 @@
       }
     }
 
-    function startGame() {
+    function startGame(from = 1) {
       gameState = 'PLAYING';
       score = 0;
       lives = 3;
-      level = 1;
-      player.maxBombs = 1;
-      player.fireRange = 1;
+      level = startLevel = from;
+      // Al continuar se empieza con algo de ventaja
+      player.maxBombs = player.fireRange = from > 1 ? 2 : 1;
       player.speed = 3.2;
       player.kick = player.shield = player.remote = false;
       document.getElementById('t-remote').hidden = true;
@@ -1152,6 +1234,7 @@
       document.getElementById('screen-gameover').classList.add('hidden');
       document.getElementById('screen-victory').classList.add('hidden');
       initLevel();
+      maybeStartTutorial();
     }
 
     function restartGame() {
@@ -1254,6 +1337,19 @@
       }
 
       updateHUD();
+    }
+
+    function blastCells(b) {
+      const cells = [[b.cellX, b.cellY]];
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (let step = 1; step <= b.range; step++) {
+          const x = b.cellX + dx * step, y = b.cellY + dy * step;
+          if (grid[y][x] === TILE_WALL) break;
+          cells.push([x, y]);
+          if (grid[y][x] === TILE_BLOCK) break;
+        }
+      }
+      return cells;
     }
 
     function createFireCell(cx, cy) {
@@ -1395,6 +1491,8 @@
         itemsGrid[pcy][pcx] = ITEM_NONE;
       }
 
+      if (tutorial) updateTutorial();
+
       // 2. Actualizar Bombas
       for (let i = bombs.length - 1; i >= 0; i--) {
         const b = bombs[i];
@@ -1467,7 +1565,7 @@
       // 4. Actualizar Slimes Azules (Enemigos con IA)
       for (let i = 0; i < enemies.length; i++) {
         const en = enemies[i];
-        updateBlueSlime(en, dt);
+        if (!tutorial) updateBlueSlime(en, dt);
 
         // Colisión enemigo con jugador
         if (player.invulnerable <= 0) {
@@ -1529,8 +1627,8 @@
       normal:   { speed: 1,    hp: 1, colors: ['#90e0ef', '#00b4d8', '#0077b6'] },
       rapido:   { speed: 1.45, hp: 1, colors: ['#d9f99d', '#65a30d', '#365314'] },
       duro:     { speed: 0.75, hp: 2, colors: ['#cbd5e1', '#64748b', '#1e293b'] },
-      fantasma: { speed: 0.8,  hp: 1, colors: ['#e9d5ff', '#a855f7', '#581c87'] },
-      jefe:     { speed: 0.7,  hp: 5, colors: ['#fecdd3', '#e11d48', '#4c0519'] }
+      fantasma: { speed: 0.6,  hp: 1, colors: ['#e9d5ff', '#a855f7', '#581c87'] },
+      jefe:     { speed: 0.7,  hp: 4, colors: ['#fecdd3', '#e11d48', '#4c0519'] }
     };
 
     function enemyCanEnter(en, c, r) {
@@ -1567,7 +1665,7 @@
         .map(([dx, dy]) => ({ c: cx + dx, r: cy + dy }))
         .filter(o => enemyCanEnter(en, o.c, o.r));
       // Persiguen casi siempre, más cuanto mayor es el nivel; a veces dudan
-      const chase = Math.random() < Math.min(0.65 + level * 0.05, 0.92);
+      const chase = Math.random() < Math.min(0.45 + level * 0.04, 0.85);
       let next = chase ? chaseStep(en, cx, cy) : null;
       if (!next) next = options[Math.floor(Math.random() * options.length)];
       if (!next) { en.target = null; en.dirX = 0; en.dirY = 0; return; }
@@ -1671,6 +1769,7 @@
 
     // Daño al Jugador
     function damagePlayer() {
+      if (tutorial) return; // practicando no se pierden vidas
       vibrate(150);
       if (player.shield) {
         player.shield = false;
@@ -1788,6 +1887,13 @@
             drawDestructibleBlock(x, y);
           }
         }
+      }
+
+      // Zona que alcanzará cada bomba (más intensa cuando está a punto de explotar)
+      for (const b of bombs) {
+        const urgent = b.timer < 0.8;
+        ctx.fillStyle = urgent && Math.floor(animTime * 10) % 2 === 0 ? 'rgba(255, 60, 40, 0.38)' : 'rgba(255, 140, 0, 0.14)';
+        for (const [x, y] of blastCells(b)) ctx.fillRect(x * CELL_SIZE + 3, y * CELL_SIZE + 3, CELL_SIZE - 6, CELL_SIZE - 6);
       }
 
       // Dibujar Bombas
@@ -1980,7 +2086,7 @@
 
       // Cuerpo esférico de la bomba
       const grad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 14);
-      const [b1, b2, b3] = skin('bomb');
+      const [b1, b2, b3] = b.timer < 0.8 && Math.floor(animTime * 10) % 2 === 0 ? ['#fecaca', '#ef4444', '#7f1d1d'] : skin('bomb');
       grad.addColorStop(0, b1);
       grad.addColorStop(0.4, b2);
       grad.addColorStop(1, b3);
