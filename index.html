@@ -323,6 +323,17 @@
     footer { font-size: 12px; text-align: center; }
     footer a { color: var(--accent-blue); }
 
+    /* Tienda de skins */
+    .shop { position: fixed; inset: 0; z-index: 50; background: rgba(5, 7, 12, 0.96); overflow-y: auto; padding: 16px; }
+    .shop.hidden { display: none; }
+    .shop-box { max-width: 520px; margin: 0 auto; text-align: center; }
+    .shop h2 { color: var(--accent-gold); font-size: 15px; margin: 16px 0 8px; text-align: left; }
+    .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .skin { background: #182030; border: 2px solid #2a3752; border-radius: 10px; color: var(--text-light); padding: 8px 2px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .skin.equipped { border-color: var(--accent-gold); }
+    .skin:disabled { opacity: 0.5; cursor: default; }
+    .swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #94a3b8; }
+
     /* Pantallas compactas en móvil para que quepan sobre el lienzo */
     @media (max-width: 600px) {
       .overlay-screen { padding: 8px; justify-content: safe center; overflow-y: auto; }
@@ -366,7 +377,9 @@
     <div class="hud">
       <div class="hud-stat">NIVEL <span id="hud-level" class="hud-val">1</span></div>
       <div class="hud-stat">🏆 <span id="hud-record" class="hud-val">0000</span></div>
-      <button id="btn-pause" class="btn-small-toggle">⏸ Pausa</button>
+      <div class="hud-stat">🪙 <span id="hud-coins" class="hud-val">0</span></div>
+      <button id="btn-shop" class="btn-small-toggle" aria-label="Tienda">🛒 Tienda</button>
+      <button id="btn-pause" class="btn-small-toggle" aria-label="Pausa">⏸</button>
     </div>
 
     <!-- Contenedor del Lienzo y Overlays -->
@@ -437,6 +450,15 @@
     </div>
   </div>
 
+  <div id="shop" class="shop hidden">
+    <div class="shop-box">
+      <div class="game-title">Tienda</div>
+      <p>Tus monedas: 🪙 <b id="shop-coins">0</b></p>
+      <div id="shop-list"></div>
+      <button id="btn-shop-close" class="btn" style="margin-top: 20px;">Cerrar</button>
+    </div>
+  </div>
+
   <main class="guide">
     <h1 style="font-size: 20px; color: var(--text-light);">Flame Slime Bomber: juego de bombas online y gratis</h1>
     <p>Controlas a un slime de fuego en un laberinto lleno de bloques y slimes azules. Coloca bombas para abrirte camino y elimina a todos los enemigos para pasar de nivel. Se juega en el navegador, en ordenador o en móvil, sin instalar nada.</p>
@@ -464,6 +486,9 @@
 
     <h2>Puntuación</h2>
     <p>Bloque roto: 20 puntos. Potenciador: 75. Slime azul: 150. Nivel superado: 500. Tu récord se guarda en este navegador.</p>
+
+    <h2>Monedas y tienda</h2>
+    <p>Cada enemigo derrotado da monedas. Úsalas en la tienda para cambiar el aspecto del personaje, las bombas y el fuego. No se compran con dinero real y las skins no dan ventaja.</p>
 
     <h2>Consejos</h2>
     <ul>
@@ -595,6 +620,88 @@
 
     const sound = new SoundEngine();
 
+    // --- TIENDA DE SKINS (monedas del juego, sin dinero real) ---
+    const SKINS = {
+      player: { title: 'Personaje', items: [
+        { id: 'fuego',  name: 'Fuego',  price: 0,   c: ['#e52d27', '#ff5722', '#ffb300', '#fffa65'] },
+        { id: 'dorado', name: 'Dorado', price: 100, c: ['#a16207', '#eab308', '#fde047', '#fefce8'] },
+        { id: 'rosa',   name: 'Rosa',   price: 150, c: ['#9d174d', '#ec4899', '#f9a8d4', '#fdf2f8'] },
+        { id: 'noche',  name: 'Noche',  price: 300, c: ['#020617', '#1e1b4b', '#4338ca', '#c7d2fe'] }
+      ] },
+      bomb: { title: 'Bombas', items: [
+        { id: 'clasica',  name: 'Clásica',  price: 0,   c: ['#4a5568', '#1a202c', '#000000'] },
+        { id: 'caramelo', name: 'Caramelo', price: 80,  c: ['#fbcfe8', '#db2777', '#831843'] },
+        { id: 'hielo',    name: 'Hielo',    price: 150, c: ['#e0f2fe', '#38bdf8', '#075985'] },
+        { id: 'oro',      name: 'Oro',      price: 250, c: ['#fef9c3', '#eab308', '#713f12'] }
+      ] },
+      fire: { title: 'Fuego de las bombas', items: [
+        { id: 'clasico', name: 'Clásico', price: 0,   c: ['#ffffff', '#fff176', '#ff9800', '#f44336'] },
+        { id: 'azul',    name: 'Azul',    price: 120, c: ['#ffffff', '#a5f3fc', '#0ea5e9', '#1d4ed8'] },
+        { id: 'toxico',  name: 'Tóxico',  price: 180, c: ['#ffffff', '#d9f99d', '#84cc16', '#166534'] },
+        { id: 'magico',  name: 'Mágico',  price: 300, c: ['#ffffff', '#f5d0fe', '#d946ef', '#6d28d9'] }
+      ] }
+    };
+    const COIN_VALUE = { normal: 5, rapido: 8, duro: 12, fantasma: 15, jefe: 100 };
+
+    const wallet = { coins: 0, owned: [], equipped: { player: 'fuego', bomb: 'clasica', fire: 'clasico' } };
+    try {
+      const saved = JSON.parse(localStorage.getItem('fsb-tienda'));
+      if (saved) {
+        wallet.coins = Number(saved.coins) || 0;
+        if (Array.isArray(saved.owned)) wallet.owned = saved.owned;
+        Object.assign(wallet.equipped, saved.equipped);
+      }
+    } catch (e) {}
+    function saveWallet() {
+      try { localStorage.setItem('fsb-tienda', JSON.stringify(wallet)); } catch (e) {}
+      document.getElementById('hud-coins').textContent = wallet.coins;
+    }
+    const skin = (cat) => (SKINS[cat].items.find(i => i.id === wallet.equipped[cat]) || SKINS[cat].items[0]).c;
+
+    function renderShop() {
+      document.getElementById('shop-coins').textContent = wallet.coins;
+      const list = document.getElementById('shop-list');
+      list.innerHTML = '';
+      for (const [cat, group] of Object.entries(SKINS)) {
+        const title = document.createElement('h2');
+        title.textContent = group.title;
+        const box = document.createElement('div');
+        box.className = 'shop-grid';
+        for (const item of group.items) {
+          const key = cat + ':' + item.id;
+          const owned = item.price === 0 || wallet.owned.includes(key);
+          const equipped = wallet.equipped[cat] === item.id;
+          const btn = document.createElement('button');
+          btn.className = 'skin' + (equipped ? ' equipped' : '');
+          btn.dataset.key = key;
+          btn.disabled = !owned && wallet.coins < item.price;
+          btn.innerHTML = `<span class="swatch" style="background: radial-gradient(circle at 35% 35%, ${[...item.c].join(', ')})"></span>` +
+            `<b>${item.name}</b><span>${equipped ? '✔ Puesta' : owned ? 'Usar' : '🪙 ' + item.price}</span>`;
+          btn.addEventListener('click', () => {
+            if (!owned) {
+              if (wallet.coins < item.price) return;
+              wallet.coins -= item.price;
+              wallet.owned.push(key);
+              sound.powerup();
+            }
+            wallet.equipped[cat] = item.id;
+            saveWallet();
+            renderShop();
+          });
+          box.appendChild(btn);
+        }
+        list.append(title, box);
+      }
+    }
+    const shopOpen = () => !document.getElementById('shop').classList.contains('hidden');
+    function openShop() {
+      if (gameState === 'PLAYING') togglePause();
+      releaseKeys();
+      renderShop();
+      document.getElementById('shop').classList.remove('hidden');
+    }
+    function closeShop() { document.getElementById('shop').classList.add('hidden'); }
+
     // --- CONFIGURACIÓN DE LA MATRIZ Y CONSTANTES ---
     const COLS = 15;
     const ROWS = 11;
@@ -666,6 +773,7 @@
 
     function setupInput() {
       window.addEventListener('keydown', (e) => {
+        if (shopOpen()) { if (e.code === 'Escape') closeShop(); return; }
         if (['KeyP', 'Escape'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
         if (gameState === 'PAUSED' && ['Space', 'Enter'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
         if (['ArrowUp', 'KeyW'].includes(e.code)) { keys.up = true; e.preventDefault(); }
@@ -734,6 +842,9 @@
       });
 
       // Botones de pantallas
+      document.getElementById('btn-shop').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openShop(); });
+      document.getElementById('btn-shop-close').addEventListener('click', closeShop);
+      saveWallet();
       document.getElementById('btn-pause').addEventListener('click', (e) => { e.currentTarget.blur(); togglePause(); });
       document.getElementById('btn-resume').addEventListener('click', togglePause);
       // Pausa automática al salir de la pestaña o de la app
@@ -1149,6 +1260,9 @@
             spawnSlimeSplatter(en.x, en.y);
             enemies.splice(j, 1);
             score += boss ? 1000 : 150;
+            wallet.coins += COIN_VALUE[en.type];
+            floatingTexts.push({ text: '+' + COIN_VALUE[en.type] + ' 🪙', x: en.x * CELL_SIZE, y: en.y * CELL_SIZE - 10, color: '#fde047', life: 1.0 });
+            saveWallet();
             sound.enemyHit();
             updateHUD();
 
@@ -1651,9 +1765,10 @@
 
       // Cuerpo esférico de la bomba
       const grad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 14);
-      grad.addColorStop(0, '#4a5568');
-      grad.addColorStop(0.4, '#1a202c');
-      grad.addColorStop(1, '#000000');
+      const [b1, b2, b3] = skin('bomb');
+      grad.addColorStop(0, b1);
+      grad.addColorStop(0.4, b2);
+      grad.addColorStop(1, b3);
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(0, 0, 13, 0, Math.PI * 2);
@@ -1698,11 +1813,12 @@
 
       // Resplandor cálido exterior
       const fireGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, size / 2);
-      fireGrad.addColorStop(0, '#ffffff');
-      fireGrad.addColorStop(0.2, '#fff176');
-      fireGrad.addColorStop(0.5, '#ff9800');
-      fireGrad.addColorStop(0.85, '#f44336');
-      fireGrad.addColorStop(1, 'rgba(183, 28, 28, 0)');
+      const [f1, f2, f3, f4] = skin('fire');
+      fireGrad.addColorStop(0, f1);
+      fireGrad.addColorStop(0.2, f2);
+      fireGrad.addColorStop(0.5, f3);
+      fireGrad.addColorStop(0.85, f4);
+      fireGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
       ctx.fillStyle = fireGrad;
       ctx.beginPath();
@@ -1710,7 +1826,8 @@
       ctx.fill();
 
       // Rayos de fuego en cruz
-      ctx.fillStyle = 'rgba(255, 235, 59, 0.7)';
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = f2;
       ctx.fillRect(-size / 4, -3, size / 2, 6);
       ctx.fillRect(-3, -size / 4, 6, size / 2);
 
@@ -1751,10 +1868,11 @@
 
       // Cuerpo del Slime: Forma de gota / llama de fuego mediante Curvas Bézier
       const flameGrad = ctx.createLinearGradient(0, 14, 0, -22);
-      flameGrad.addColorStop(0, '#e52d27');    // Base carmesí ardiente
-      flameGrad.addColorStop(0.35, '#ff5722'); // Naranja brillante
-      flameGrad.addColorStop(0.7, '#ffb300');  // Amarillo cálido
-      flameGrad.addColorStop(1, '#fffa65');    // Punta de llama incandescente
+      const [p1, p2, p3, p4] = skin('player');
+      flameGrad.addColorStop(0, p1);
+      flameGrad.addColorStop(0.35, p2);
+      flameGrad.addColorStop(0.7, p3);
+      flameGrad.addColorStop(1, p4);
 
       ctx.fillStyle = flameGrad;
       ctx.beginPath();
@@ -1770,15 +1888,15 @@
       ctx.fill();
 
       // Borde de fuego radiante
-      ctx.strokeStyle = '#ffd54f';
+      ctx.strokeStyle = p3;
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
       // Núcleo interno de magma brillante
       const coreGrad = ctx.createRadialGradient(0, 4, 1, 0, 4, 8);
-      coreGrad.addColorStop(0, '#fff9c4');
-      coreGrad.addColorStop(0.7, '#ffca28');
-      coreGrad.addColorStop(1, 'rgba(255, 87, 34, 0)');
+      coreGrad.addColorStop(0, p4);
+      coreGrad.addColorStop(0.7, p3);
+      coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
       ctx.arc(0, 4, 7, 0, Math.PI * 2);
