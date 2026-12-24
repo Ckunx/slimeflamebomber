@@ -626,19 +626,31 @@
         { id: 'fuego',  name: 'Fuego',  price: 0,   c: ['#e52d27', '#ff5722', '#ffb300', '#fffa65'] },
         { id: 'dorado', name: 'Dorado', price: 100, c: ['#a16207', '#eab308', '#fde047', '#fefce8'] },
         { id: 'rosa',   name: 'Rosa',   price: 150, c: ['#9d174d', '#ec4899', '#f9a8d4', '#fdf2f8'] },
-        { id: 'noche',  name: 'Noche',  price: 300, c: ['#020617', '#1e1b4b', '#4338ca', '#c7d2fe'] }
+        { id: 'noche',  name: 'Noche',  price: 300, c: ['#020617', '#1e1b4b', '#4338ca', '#c7d2fe'] },
+        { id: 'lava', name: 'Lava', price: 200, c: ['#450a0a', '#b91c1c', '#f97316', '#fde047'] },
+        { id: 'choco', name: 'Chocolate', price: 220, c: ['#3f1d0b', '#78350f', '#b45309', '#fde68a'] },
+        { id: 'galaxia', name: 'Galaxia', price: 400, c: ['#1e1b4b', '#7e22ce', '#ec4899', '#a5f3fc'] },
+        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ef4444', '#eab308', '#22c55e', '#3b82f6'], rainbow: true }
       ] },
       bomb: { title: 'Bombas', items: [
         { id: 'clasica',  name: 'Clásica',  price: 0,   c: ['#4a5568', '#1a202c', '#000000'] },
         { id: 'caramelo', name: 'Caramelo', price: 80,  c: ['#fbcfe8', '#db2777', '#831843'] },
         { id: 'hielo',    name: 'Hielo',    price: 150, c: ['#e0f2fe', '#38bdf8', '#075985'] },
-        { id: 'oro',      name: 'Oro',      price: 250, c: ['#fef9c3', '#eab308', '#713f12'] }
+        { id: 'oro',      name: 'Oro',      price: 250, c: ['#fef9c3', '#eab308', '#713f12'] },
+        { id: 'sandia', name: 'Sandía', price: 120, c: ['#fca5a5', '#dc2626', '#14532d'] },
+        { id: 'lava', name: 'Lava', price: 200, c: ['#fde047', '#ea580c', '#450a0a'] },
+        { id: 'galaxia', name: 'Galaxia', price: 350, c: ['#f0abfc', '#6d28d9', '#0f0a2a'] },
+        { id: 'arcoiris', name: 'Arcoíris', price: 500, c: ['#fde047', '#ec4899', '#3b82f6'], rainbow: true }
       ] },
       fire: { title: 'Fuego de las bombas', items: [
         { id: 'clasico', name: 'Clásico', price: 0,   c: ['#ffffff', '#fff176', '#ff9800', '#f44336'] },
         { id: 'azul',    name: 'Azul',    price: 120, c: ['#ffffff', '#a5f3fc', '#0ea5e9', '#1d4ed8'] },
         { id: 'toxico',  name: 'Tóxico',  price: 180, c: ['#ffffff', '#d9f99d', '#84cc16', '#166534'] },
-        { id: 'magico',  name: 'Mágico',  price: 300, c: ['#ffffff', '#f5d0fe', '#d946ef', '#6d28d9'] }
+        { id: 'magico',  name: 'Mágico',  price: 300, c: ['#ffffff', '#f5d0fe', '#d946ef', '#6d28d9'] },
+        { id: 'rosa', name: 'Rosa', price: 150, c: ['#ffffff', '#fbcfe8', '#f472b6', '#be185d'] },
+        { id: 'dorado', name: 'Dorado', price: 220, c: ['#ffffff', '#fef08a', '#eab308', '#854d0e'] },
+        { id: 'sombra', name: 'Sombra', price: 350, c: ['#e2e8f0', '#94a3b8', '#475569', '#0f172a'] },
+        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ffffff', '#fde047', '#22d3ee', '#d946ef'], rainbow: true }
       ] }
     };
     const COIN_VALUE = { normal: 5, rapido: 8, duro: 12, fantasma: 15, jefe: 100 };
@@ -656,7 +668,11 @@
       try { localStorage.setItem('fsb-tienda', JSON.stringify(wallet)); } catch (e) {}
       document.getElementById('hud-coins').textContent = wallet.coins;
     }
-    const skin = (cat) => (SKINS[cat].items.find(i => i.id === wallet.equipped[cat]) || SKINS[cat].items[0]).c;
+    const skin = (cat) => {
+      const item = SKINS[cat].items.find(i => i.id === wallet.equipped[cat]) || SKINS[cat].items[0];
+      // Las skins arcoíris cambian de color con el tiempo
+      return item.rainbow ? item.c.map((_, i) => `hsl(${(animTime * 90 + i * 60) % 360}, 90%, 60%)`) : item.c;
+    };
 
     function renderShop() {
       document.getElementById('shop-coins').textContent = wallet.coins;
