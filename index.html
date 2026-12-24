@@ -101,6 +101,8 @@
     canvas {
       display: block;
       image-rendering: pixelated;
+      max-width: 100%;
+      height: auto;
     }
 
     /* Superposiciones de Pantalla (Inicio, Pausa, Fin) */
@@ -216,6 +218,7 @@
       grid-template-columns: repeat(3, 46px);
       grid-template-rows: repeat(3, 46px);
       gap: 4px;
+      touch-action: none;
     }
 
     .t-btn {
@@ -230,9 +233,10 @@
       cursor: pointer;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
       transition: background 0.1s;
+      touch-action: none;
     }
 
-    .t-btn:active {
+    .t-btn.on {
       background: #ff5722;
       border-color: #ff8a65;
       transform: scale(0.94);
@@ -265,6 +269,7 @@
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(198, 40, 40, 0.6);
       transition: transform 0.1s;
+      touch-action: none;
     }
 
     .btn-bomb span {
@@ -302,8 +307,46 @@
       font-family: monospace;
       margin: 12px 0 20px;
     }
+
+    /* Guía del juego y pie de página */
+    .guide, footer {
+      width: 100%;
+      max-width: 584px;
+      margin-top: 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .guide h2 { color: var(--accent-gold); font-size: 17px; margin: 18px 0 6px; }
+    .guide p { margin-bottom: 8px; }
+    .guide ul { padding-left: 20px; }
+    footer { font-size: 12px; text-align: center; }
+    footer a { color: var(--accent-blue); }
+
+    /* Tienda de skins */
+    .shop { position: fixed; inset: 0; z-index: 50; background: rgba(5, 7, 12, 0.96); overflow-y: auto; padding: 16px; }
+    .shop.hidden { display: none; }
+    .shop-box { max-width: 520px; margin: 0 auto; text-align: center; }
+    .shop h2 { color: var(--accent-gold); font-size: 15px; margin: 16px 0 8px; text-align: left; }
+    .shop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .skin { background: #182030; border: 2px solid #2a3752; border-radius: 10px; color: var(--text-light); padding: 8px 2px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .skin.equipped { border-color: var(--accent-gold); }
+    .skin:disabled { opacity: 0.5; cursor: default; }
+    .swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #94a3b8; }
+
+    /* Pantallas compactas en móvil para que quepan sobre el lienzo */
+    @media (max-width: 600px) {
+      .overlay-screen { padding: 8px; justify-content: safe center; overflow-y: auto; }
+      .game-title { font-size: 19px; margin-bottom: 4px; }
+      .game-subtitle { font-size: 11px; margin-bottom: 8px; }
+      .story-badge, .controls-hint { display: none; }
+      .result-score { font-size: 16px; margin: 4px 0 10px; }
+      .btn { padding: 8px 18px; font-size: 13px; }
+      .hud { font-size: 12px; padding: 4px 6px; }
+      .hud .icon { font-size: 14px; }
+    }
   </style>
-<script src="/_aistudio-iframe.js?v=6634132a"></script></head>
+</head>
 <body>
 
   <div class="game-wrapper">
@@ -331,9 +374,17 @@
       </div>
     </div>
 
+    <div class="hud">
+      <div class="hud-stat">NIVEL <span id="hud-level" class="hud-val">1</span></div>
+      <div class="hud-stat">🏆 <span id="hud-record" class="hud-val">0000</span></div>
+      <div class="hud-stat">🪙 <span id="hud-coins" class="hud-val">0</span></div>
+      <button id="btn-shop" class="btn-small-toggle" aria-label="Tienda">🛒 Tienda</button>
+      <button id="btn-pause" class="btn-small-toggle" aria-label="Pausa">⏸</button>
+    </div>
+
     <!-- Contenedor del Lienzo y Overlays -->
     <div class="canvas-container" id="canvas-container">
-      <canvas id="gameCanvas" width="560" height="440"></canvas>
+      <canvas id="gameCanvas" width="560" height="411"></canvas>
 
       <!-- Pantalla de Inicio -->
       <div id="screen-start" class="overlay-screen">
@@ -351,6 +402,12 @@
           Usa <span class="key-badge">WASD</span> o <span class="key-badge">Flechas</span> para moverte<br>
           Presiona <span class="key-badge">Espacio</span> para soltar una bomba
         </div>
+      </div>
+
+      <!-- Pantalla de Pausa -->
+      <div id="screen-pause" class="overlay-screen hidden">
+        <div class="game-title">Pausa</div>
+        <button id="btn-resume" class="btn"><span>▶ CONTINUAR</span></button>
       </div>
 
       <!-- Pantalla de Game Over -->
@@ -392,6 +449,54 @@
       </div>
     </div>
   </div>
+
+  <div id="shop" class="shop hidden">
+    <div class="shop-box">
+      <div class="game-title">Tienda</div>
+      <p>Tus monedas: 🪙 <b id="shop-coins">0</b></p>
+      <div id="shop-list"></div>
+      <button id="btn-shop-close" class="btn" style="margin-top: 20px;">Cerrar</button>
+    </div>
+  </div>
+
+  <main class="guide">
+    <h1 style="font-size: 20px; color: var(--text-light);">Flame Slime Bomber: juego de bombas online y gratis</h1>
+    <p>Controlas a un slime de fuego en un laberinto lleno de bloques y slimes azules. Coloca bombas para abrirte camino y elimina a todos los enemigos para pasar de nivel. Se juega en el navegador, en ordenador o en móvil, sin instalar nada.</p>
+
+    <h2>Cómo jugar</h2>
+    <ul>
+      <li>En ordenador: muévete con WASD o las flechas, pon bombas con Espacio y pausa con P o Esc.</li>
+      <li>En móvil: desliza el dedo por la cruceta y usa el botón de bomba y el botón de pausa.</li>
+      <li>Cada bomba explota a los 2,5 segundos en forma de cruz y puede detonar otras bombas.</li>
+      <li>Los muros de piedra resisten las explosiones; los bloques de ladrillo se rompen.</li>
+      <li>Las bombas son sólidas: no puedes atravesarlas.</li>
+      <li>Los enemigos te persiguen. Desde el nivel 2 aparecen los verdes rápidos, en el 3 los grises que aguantan dos explosiones y en el 4 los fantasmas morados que atraviesan bloques.</li>
+      <li>Cada 5 niveles aparece un jefe: necesita cinco explosiones y suelta un slime cada vez que aguanta un golpe.</li>
+      <li>Tu propio fuego también te hace daño. Empiezas con 3 vidas.</li>
+    </ul>
+
+    <h2>Potenciadores</h2>
+    <p>Algunos bloques esconden mejoras:</p>
+    <ul>
+      <li>💣 Bomba: puedes colocar una más a la vez (hasta 5).</li>
+      <li>🔥 Fuego: aumenta el alcance de la explosión (hasta 5).</li>
+      <li>⚡ Velocidad: te mueves más rápido.</li>
+      <li>❤️ Vida: recuperas o ganas una vida (hasta 5).</li>
+    </ul>
+
+    <h2>Puntuación</h2>
+    <p>Bloque roto: 20 puntos. Potenciador: 75. Slime azul: 150. Nivel superado: 500. Tu récord se guarda en este navegador.</p>
+
+    <h2>Monedas y tienda</h2>
+    <p>Cada enemigo derrotado da monedas. Úsalas en la tienda para cambiar el aspecto del personaje, las bombas y el fuego. No se compran con dinero real y las skins no dan ventaja.</p>
+
+    <h2>Consejos</h2>
+    <ul>
+      <li>Antes de poner una bomba, piensa por dónde vas a escapar.</li>
+      <li>Usa las esquinas: las explosiones no giran.</li>
+      <li>En cada nivel los slimes son más rápidos, hasta un máximo, así que consigue pronto potenciadores.</li>
+    </ul>
+  </main>
 
   <script>
     /**
@@ -515,12 +620,110 @@
 
     const sound = new SoundEngine();
 
+    // --- TIENDA DE SKINS (monedas del juego, sin dinero real) ---
+    const SKINS = {
+      player: { title: 'Personaje', items: [
+        { id: 'fuego',  name: 'Fuego',  price: 0,   c: ['#e52d27', '#ff5722', '#ffb300', '#fffa65'] },
+        { id: 'dorado', name: 'Dorado', price: 100, c: ['#a16207', '#eab308', '#fde047', '#fefce8'] },
+        { id: 'rosa',   name: 'Rosa',   price: 150, c: ['#9d174d', '#ec4899', '#f9a8d4', '#fdf2f8'] },
+        { id: 'noche',  name: 'Noche',  price: 300, c: ['#020617', '#1e1b4b', '#4338ca', '#c7d2fe'] },
+        { id: 'lava', name: 'Lava', price: 200, c: ['#450a0a', '#b91c1c', '#f97316', '#fde047'] },
+        { id: 'choco', name: 'Chocolate', price: 220, c: ['#3f1d0b', '#78350f', '#b45309', '#fde68a'] },
+        { id: 'galaxia', name: 'Galaxia', price: 400, c: ['#1e1b4b', '#7e22ce', '#ec4899', '#a5f3fc'] },
+        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ef4444', '#eab308', '#22c55e', '#3b82f6'], rainbow: true }
+      ] },
+      bomb: { title: 'Bombas', items: [
+        { id: 'clasica',  name: 'Clásica',  price: 0,   c: ['#4a5568', '#1a202c', '#000000'] },
+        { id: 'caramelo', name: 'Caramelo', price: 80,  c: ['#fbcfe8', '#db2777', '#831843'] },
+        { id: 'hielo',    name: 'Hielo',    price: 150, c: ['#e0f2fe', '#38bdf8', '#075985'] },
+        { id: 'oro',      name: 'Oro',      price: 250, c: ['#fef9c3', '#eab308', '#713f12'] },
+        { id: 'sandia', name: 'Sandía', price: 120, c: ['#fca5a5', '#dc2626', '#14532d'] },
+        { id: 'lava', name: 'Lava', price: 200, c: ['#fde047', '#ea580c', '#450a0a'] },
+        { id: 'galaxia', name: 'Galaxia', price: 350, c: ['#f0abfc', '#6d28d9', '#0f0a2a'] },
+        { id: 'arcoiris', name: 'Arcoíris', price: 500, c: ['#fde047', '#ec4899', '#3b82f6'], rainbow: true }
+      ] },
+      fire: { title: 'Fuego de las bombas', items: [
+        { id: 'clasico', name: 'Clásico', price: 0,   c: ['#ffffff', '#fff176', '#ff9800', '#f44336'] },
+        { id: 'azul',    name: 'Azul',    price: 120, c: ['#ffffff', '#a5f3fc', '#0ea5e9', '#1d4ed8'] },
+        { id: 'toxico',  name: 'Tóxico',  price: 180, c: ['#ffffff', '#d9f99d', '#84cc16', '#166534'] },
+        { id: 'magico',  name: 'Mágico',  price: 300, c: ['#ffffff', '#f5d0fe', '#d946ef', '#6d28d9'] },
+        { id: 'rosa', name: 'Rosa', price: 150, c: ['#ffffff', '#fbcfe8', '#f472b6', '#be185d'] },
+        { id: 'dorado', name: 'Dorado', price: 220, c: ['#ffffff', '#fef08a', '#eab308', '#854d0e'] },
+        { id: 'sombra', name: 'Sombra', price: 350, c: ['#e2e8f0', '#94a3b8', '#475569', '#0f172a'] },
+        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ffffff', '#fde047', '#22d3ee', '#d946ef'], rainbow: true }
+      ] }
+    };
+    const COIN_VALUE = { normal: 5, rapido: 8, duro: 12, fantasma: 15, jefe: 100 };
+
+    const wallet = { coins: 0, owned: [], equipped: { player: 'fuego', bomb: 'clasica', fire: 'clasico' } };
+    try {
+      const saved = JSON.parse(localStorage.getItem('fsb-tienda'));
+      if (saved) {
+        wallet.coins = Number(saved.coins) || 0;
+        if (Array.isArray(saved.owned)) wallet.owned = saved.owned;
+        Object.assign(wallet.equipped, saved.equipped);
+      }
+    } catch (e) {}
+    function saveWallet() {
+      try { localStorage.setItem('fsb-tienda', JSON.stringify(wallet)); } catch (e) {}
+      document.getElementById('hud-coins').textContent = wallet.coins;
+    }
+    const skin = (cat) => {
+      const item = SKINS[cat].items.find(i => i.id === wallet.equipped[cat]) || SKINS[cat].items[0];
+      // Las skins arcoíris cambian de color con el tiempo
+      return item.rainbow ? item.c.map((_, i) => `hsl(${(animTime * 90 + i * 60) % 360}, 90%, 60%)`) : item.c;
+    };
+
+    function renderShop() {
+      document.getElementById('shop-coins').textContent = wallet.coins;
+      const list = document.getElementById('shop-list');
+      list.innerHTML = '';
+      for (const [cat, group] of Object.entries(SKINS)) {
+        const title = document.createElement('h2');
+        title.textContent = group.title;
+        const box = document.createElement('div');
+        box.className = 'shop-grid';
+        for (const item of group.items) {
+          const key = cat + ':' + item.id;
+          const owned = item.price === 0 || wallet.owned.includes(key);
+          const equipped = wallet.equipped[cat] === item.id;
+          const btn = document.createElement('button');
+          btn.className = 'skin' + (equipped ? ' equipped' : '');
+          btn.dataset.key = key;
+          btn.disabled = !owned && wallet.coins < item.price;
+          btn.innerHTML = `<span class="swatch" style="background: radial-gradient(circle at 35% 35%, ${[...item.c].join(', ')})"></span>` +
+            `<b>${item.name}</b><span>${equipped ? '✔ Puesta' : owned ? 'Usar' : '🪙 ' + item.price}</span>`;
+          btn.addEventListener('click', () => {
+            if (!owned) {
+              if (wallet.coins < item.price) return;
+              wallet.coins -= item.price;
+              wallet.owned.push(key);
+              sound.powerup();
+            }
+            wallet.equipped[cat] = item.id;
+            saveWallet();
+            renderShop();
+          });
+          box.appendChild(btn);
+        }
+        list.append(title, box);
+      }
+    }
+    const shopOpen = () => !document.getElementById('shop').classList.contains('hidden');
+    function openShop() {
+      if (gameState === 'PLAYING') togglePause();
+      releaseKeys();
+      renderShop();
+      document.getElementById('shop').classList.remove('hidden');
+    }
+    function closeShop() { document.getElementById('shop').classList.add('hidden'); }
+
     // --- CONFIGURACIÓN DE LA MATRIZ Y CONSTANTES ---
     const COLS = 15;
     const ROWS = 11;
     const TILE_SIZE = 40; // 15*40 = 600px de ancho aprox, escalado a 560x440
     const CANVAS_WIDTH = 560;
-    const CANVAS_HEIGHT = 440;
+    const CANVAS_HEIGHT = 411; // 11 filas * CELL_SIZE
     const SCALE_X = CANVAS_WIDTH / (COLS * 32);
     const CELL_SIZE = CANVAS_WIDTH / COLS; // ~37.33px
 
@@ -543,6 +746,8 @@
     let gameState = 'START'; // 'START' | 'PLAYING' | 'GAMEOVER' | 'VICTORY'
     let level = 1;
     let score = 0;
+    let record = 0;
+    try { record = Number(localStorage.getItem('fsb-record')) || 0; } catch (e) {}
     let lives = 3;
     let grid = [];
     let itemsGrid = [];
@@ -577,8 +782,16 @@
       bomb: false
     };
 
+    function releaseKeys() {
+      keys.up = keys.down = keys.left = keys.right = false;
+      document.querySelectorAll('.t-btn.on').forEach(el => el.classList.remove('on'));
+    }
+
     function setupInput() {
       window.addEventListener('keydown', (e) => {
+        if (shopOpen()) { if (e.code === 'Escape') closeShop(); return; }
+        if (['KeyP', 'Escape'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
+        if (gameState === 'PAUSED' && ['Space', 'Enter'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
         if (['ArrowUp', 'KeyW'].includes(e.code)) { keys.up = true; e.preventDefault(); }
         if (['ArrowDown', 'KeyS'].includes(e.code)) { keys.down = true; e.preventDefault(); }
         if (['ArrowLeft', 'KeyA'].includes(e.code)) { keys.left = true; e.preventDefault(); }
@@ -604,25 +817,38 @@
         if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
       });
 
-      // Asistentes para botones táctiles
-      const bindTouch = (id, keyName) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const setKey = (val) => (e) => { e.preventDefault(); sound.init(); keys[keyName] = val; };
-        el.addEventListener('touchstart', setKey(true));
-        el.addEventListener('touchend', setKey(false));
-        el.addEventListener('mousedown', setKey(true));
-        el.addEventListener('mouseup', setKey(false));
+      // Cruceta deslizante: la dirección sigue al dedo sin necesidad de levantarlo
+      const dpad = document.querySelector('.d-pad');
+      let dpadPointer = null;
+      const steer = (e) => {
+        const r = dpad.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        releaseKeys();
+        if (Math.hypot(dx, dy) < 14) return;
+        const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+        keys[dir] = true;
+        document.getElementById('t-' + dir).classList.add('on');
       };
-
-      bindTouch('t-up', 'up');
-      bindTouch('t-down', 'down');
-      bindTouch('t-left', 'left');
-      bindTouch('t-right', 'right');
+      dpad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sound.init();
+        dpadPointer = e.pointerId;
+        dpad.setPointerCapture(e.pointerId);
+        steer(e);
+      });
+      dpad.addEventListener('pointermove', (e) => { if (e.pointerId === dpadPointer) steer(e); });
+      const end = (e) => { if (e.pointerId === dpadPointer) { dpadPointer = null; releaseKeys(); } };
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dpad.addEventListener(t, end));
+      dpad.addEventListener('contextmenu', (e) => e.preventDefault());
 
       const btnBomb = document.getElementById('t-bomb');
-      btnBomb.addEventListener('touchstart', (e) => { e.preventDefault(); sound.init(); placeBomb(); });
-      btnBomb.addEventListener('click', (e) => { sound.init(); placeBomb(); });
+      btnBomb.addEventListener('pointerdown', (e) => { e.preventDefault(); sound.init(); placeBomb(); });
+      btnBomb.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Si se cambia de pestaña o de app, soltar todas las direcciones
+      window.addEventListener('blur', releaseKeys);
+      document.addEventListener('visibilitychange', releaseKeys);
 
       // Botón Silenciar
       const btnMute = document.getElementById('btn-mute');
@@ -632,13 +858,37 @@
       });
 
       // Botones de pantallas
+      document.getElementById('btn-shop').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openShop(); });
+      document.getElementById('btn-shop-close').addEventListener('click', closeShop);
+      saveWallet();
+      document.getElementById('btn-pause').addEventListener('click', (e) => { e.currentTarget.blur(); togglePause(); });
+      document.getElementById('btn-resume').addEventListener('click', togglePause);
+      // Pausa automática al salir de la pestaña o de la app
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && gameState === 'PLAYING') togglePause();
+      });
       document.getElementById('btn-start').addEventListener('click', () => { sound.init(); startGame(); });
       document.getElementById('btn-restart').addEventListener('click', () => { sound.init(); restartGame(); });
       document.getElementById('btn-next').addEventListener('click', () => { sound.init(); nextLevel(); });
     }
 
+    function togglePause() {
+      if (gameState === 'PLAYING') gameState = 'PAUSED';
+      else if (gameState === 'PAUSED') gameState = 'PLAYING';
+      else return;
+      releaseKeys();
+      // Si el último enemigo cayó justo antes de pausar, completar la victoria
+      clearTimeout(victoryTimer);
+      if (gameState === 'PLAYING' && enemies.length === 0) victoryTimer = setTimeout(triggerVictory, 400);
+      document.getElementById('screen-pause').classList.toggle('hidden', gameState !== 'PAUSED');
+    }
+
     // --- INICIALIZACIÓN DE NIVEL Y MAPA ---
+    let victoryTimer = null;
+
     function initLevel() {
+      clearTimeout(victoryTimer);
+      floatingTexts = [];
       grid = [];
       itemsGrid = [];
       bombs = [];
@@ -687,27 +937,38 @@
 
       // Generar Slimes Azules enemigos según el nivel
       enemies = [];
-      const enemyCount = Math.min(3 + level * 2, 9);
+      const bossLevel = level % 5 === 0;
+      const enemyCount = bossLevel ? 3 : Math.min(3 + level * 2, 9);
       for (let i = 0; i < enemyCount; i++) {
-        spawnBlueSlime();
+        spawnBlueSlime(bossLevel && i === 0 ? 'jefe' : null);
+      }
+      if (bossLevel) {
+        floatingTexts.push({ text: '¡JEFE! 👑', x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, color: '#fb7185', life: 2.0 });
       }
 
       updateHUD();
     }
 
-    function spawnBlueSlime() {
+    function spawnBlueSlime(forcedType) {
       // Buscar una celda vacía lejos del jugador
       for (let tries = 0; tries < 200; tries++) {
         const c = Math.floor(Math.random() * (COLS - 2)) + 1;
         const r = Math.floor(Math.random() * (ROWS - 2)) + 1;
         const dist = Math.hypot(c - player.x, r - player.y);
         if (grid[r][c] === TILE_EMPTY && dist > 4) {
+          // Tipos nuevos según el nivel: rápido (2), duro (3) y fantasma (4)
+          const tipos = ['normal', 'rapido', 'duro', 'fantasma'].slice(0, Math.min(level, 4));
+          const type = forcedType || tipos[enemies.length % tipos.length];
           enemies.push({
+            type,
+            hp: ENEMY_TYPES[type].hp,
+            hurt: 0,
+            target: null,
             x: c + 0.5,
             y: r + 0.5,
             dirX: Math.random() < 0.5 ? 1 : -1,
             dirY: 0,
-            speed: 1.6 + Math.min(level * 0.2, 1.2),
+            speed: (1.4 + Math.min(level * 0.15, 0.9)) * ENEMY_TYPES[type].speed,
             squash: 1,
             animOffset: Math.random() * 10
           });
@@ -888,6 +1149,7 @@
     let screenShake = 0;
 
     function update(dt) {
+      if (gameState === 'PAUSED') return;
       animTime += dt;
       if (screenShake > 0) {
         screenShake = Math.max(0, screenShake - dt * 25);
@@ -922,28 +1184,30 @@
 
       if (moveX !== 0) {
         const nextX = player.x + moveX * pSpeed;
-        if (!isBlocked(nextX, player.y, radius)) {
+        if (!isBlocked(nextX, player.y, radius, player.x, player.y)) {
           player.x = nextX;
         } else {
           // Asistencia de esquina: alinear al centro de la fila si está cerca
           const targetY = Math.floor(player.y) + 0.5;
           const diffY = targetY - player.y;
           if (Math.abs(diffY) < 0.3) {
-            player.y += Math.sign(diffY) * pSpeed * 0.8;
+            const y2 = player.y + Math.sign(diffY) * Math.min(pSpeed * 0.8, Math.abs(diffY));
+            if (!isBlocked(player.x, y2, radius, player.x, player.y)) player.y = y2;
           }
         }
       }
 
       if (moveY !== 0) {
         const nextY = player.y + moveY * pSpeed;
-        if (!isBlocked(player.x, nextY, radius)) {
+        if (!isBlocked(player.x, nextY, radius, player.x, player.y)) {
           player.y = nextY;
         } else {
           // Asistencia de esquina en X
           const targetX = Math.floor(player.x) + 0.5;
           const diffX = targetX - player.x;
           if (Math.abs(diffX) < 0.3) {
-            player.x += Math.sign(diffX) * pSpeed * 0.8;
+            const x2 = player.x + Math.sign(diffX) * Math.min(pSpeed * 0.8, Math.abs(diffX));
+            if (!isBlocked(x2, player.y, radius, player.x, player.y)) player.x = x2;
           }
         }
       }
@@ -994,18 +1258,33 @@
         for (let j = enemies.length - 1; j >= 0; j--) {
           const en = enemies[j];
           const dist = Math.hypot(en.x - (f.cx + 0.5), en.y - (f.cy + 0.5));
-          if (dist < 0.65) {
+          const boss = en.type === 'jefe';
+          if (dist < (boss ? 0.8 : 0.65) && !(en.hurt > 0)) {
+            if (--en.hp > 0) {
+              en.hurt = boss ? 1.2 : 0.8; // aguanta el golpe
+              if (boss) {
+                enemies.push({
+                  type: 'normal', hp: 1, hurt: 1.2, target: null,
+                  x: Math.floor(en.x) + 0.5, y: Math.floor(en.y) + 0.5,
+                  dirX: 0, dirY: 0, speed: 1.6, squash: 1, animOffset: Math.random() * 10
+                });
+                updateHUD();
+              }
+              sound.enemyHit();
+              continue;
+            }
             spawnSlimeSplatter(en.x, en.y);
             enemies.splice(j, 1);
-            score += 150;
+            score += boss ? 1000 : 150;
+            wallet.coins += COIN_VALUE[en.type];
+            floatingTexts.push({ text: '+' + COIN_VALUE[en.type] + ' 🪙', x: en.x * CELL_SIZE, y: en.y * CELL_SIZE - 10, color: '#fde047', life: 1.0 });
+            saveWallet();
             sound.enemyHit();
             updateHUD();
 
             // Comprobar si eliminó a todos
             if (enemies.length === 0) {
-              setTimeout(() => {
-                triggerVictory();
-              }, 400);
+              victoryTimer = setTimeout(triggerVictory, 400);
             }
           }
         }
@@ -1023,7 +1302,7 @@
         // Colisión enemigo con jugador
         if (player.invulnerable <= 0) {
           const distToPlayer = Math.hypot(player.x - en.x, player.y - en.y);
-          if (distToPlayer < 0.65) {
+          if (distToPlayer < (en.type === 'jefe' ? 0.8 : 0.65)) {
             damagePlayer();
           }
         }
@@ -1053,7 +1332,7 @@
     }
 
     // Comprobación de Colisión en la Cuadrícula
-    function isBlocked(x, y, radius) {
+    function isBlocked(x, y, radius, fromX, fromY) {
       const minX = Math.floor(x - radius);
       const maxX = Math.floor(x + radius);
       const minY = Math.floor(y - radius);
@@ -1064,77 +1343,97 @@
           if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
           if (grid[r][c] !== TILE_EMPTY) return true;
 
-          // Las bombas bloquean a menos que el jugador aún esté saliendo de su celda
-          const hasBomb = bombs.find(b => b.cellX === c && b.cellY === r);
-          if (hasBomb) {
-            const dist = Math.hypot(x - (c + 0.5), y - (r + 0.5));
-            if (dist > 0.85) return true;
+          // Las bombas son sólidas: solo se puede salir de la que ya estás pisando
+          if (bombs.some(k => k.cellX === c && k.cellY === r)) {
+            const yaEncima = Math.abs(fromX - (c + 0.5)) < 0.5 + radius &&
+                             Math.abs(fromY - (r + 0.5)) < 0.5 + radius;
+            if (!yaEncima) return true;
           }
         }
       }
       return false;
     }
 
-    // IA y Movimiento de los Slimes Azules
+    // IA de los enemigos: se mueven de celda en celda buscando al jugador
+    const ENEMY_TYPES = {
+      normal:   { speed: 1,    hp: 1, colors: ['#90e0ef', '#00b4d8', '#0077b6'] },
+      rapido:   { speed: 1.45, hp: 1, colors: ['#d9f99d', '#65a30d', '#365314'] },
+      duro:     { speed: 0.75, hp: 2, colors: ['#cbd5e1', '#64748b', '#1e293b'] },
+      fantasma: { speed: 0.8,  hp: 1, colors: ['#e9d5ff', '#a855f7', '#581c87'] },
+      jefe:     { speed: 0.7,  hp: 5, colors: ['#fecdd3', '#e11d48', '#4c0519'] }
+    };
+
+    function enemyCanEnter(en, c, r) {
+      if (r < 1 || r >= ROWS - 1 || c < 1 || c >= COLS - 1) return false;
+      if (grid[r][c] === TILE_WALL) return false;
+      if (grid[r][c] === TILE_BLOCK && en.type !== 'fantasma') return false;
+      return !bombs.some(b => b.cellX === c && b.cellY === r);
+    }
+
+    // Búsqueda en anchura: primer paso hacia el jugador (o hacia la celda alcanzable más cercana)
+    function chaseStep(en, cx, cy) {
+      const goalX = Math.floor(player.x), goalY = Math.floor(player.y);
+      const queue = [{ c: cx, r: cy, first: null }];
+      const seen = new Set([cx + ',' + cy]);
+      let best = queue[0], bestDist = Math.abs(cx - goalX) + Math.abs(cy - goalY);
+      for (let i = 0; i < queue.length; i++) {
+        const n = queue[i];
+        const d = Math.abs(n.c - goalX) + Math.abs(n.r - goalY);
+        if (d < bestDist) { best = n; bestDist = d; }
+        if (d === 0) break;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const c = n.c + dx, r = n.r + dy, key = c + ',' + r;
+          if (seen.has(key) || !enemyCanEnter(en, c, r)) continue;
+          seen.add(key);
+          queue.push({ c, r, first: n.first || { c, r } });
+        }
+      }
+      return best.first;
+    }
+
+    function chooseTarget(en) {
+      const cx = Math.floor(en.x), cy = Math.floor(en.y);
+      const options = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+        .map(([dx, dy]) => ({ c: cx + dx, r: cy + dy }))
+        .filter(o => enemyCanEnter(en, o.c, o.r));
+      // Persiguen casi siempre, más cuanto mayor es el nivel; a veces dudan
+      const chase = Math.random() < Math.min(0.65 + level * 0.05, 0.92);
+      let next = chase ? chaseStep(en, cx, cy) : null;
+      if (!next) next = options[Math.floor(Math.random() * options.length)];
+      if (!next) { en.target = null; en.dirX = 0; en.dirY = 0; return; }
+      en.from = { c: cx, r: cy };
+      en.target = next;
+      en.dirX = next.c - cx;
+      en.dirY = next.r - cy;
+    }
+
     function updateBlueSlime(en, dt) {
       en.squash = 1 + Math.sin(animTime * 10 + en.animOffset) * 0.1;
+      if (en.hurt > 0) en.hurt -= dt;
+      if (!en.target) chooseTarget(en);
+      if (!en.target) return;
+
+      let tx = en.target.c + 0.5, ty = en.target.r + 0.5;
+      let dist = Math.hypot(tx - en.x, ty - en.y);
+
+      // Si aparece una bomba delante, dar media vuelta
+      if (dist > 0.5 && bombs.some(b => b.cellX === en.target.c && b.cellY === en.target.r)) {
+        [en.target, en.from] = [en.from, en.target];
+        en.dirX = -en.dirX;
+        en.dirY = -en.dirY;
+        tx = en.target.c + 0.5;
+        ty = en.target.r + 0.5;
+        dist = Math.hypot(tx - en.x, ty - en.y);
+      }
 
       const step = en.speed * dt;
-      let nextX = en.x + en.dirX * step;
-      let nextY = en.y + en.dirY * step;
-
-      // Colisión simple contra paredes o bombas
-      const hitWall = isBlocked(nextX, nextY, 0.35);
-
-      // En cada cruce de celda, pequeña probabilidad de girar o perseguir
-      const nearCenter = Math.abs((en.x % 1) - 0.5) < 0.08 && Math.abs((en.y % 1) - 0.5) < 0.08;
-
-      if (hitWall || (nearCenter && Math.random() < 0.04)) {
-        // Buscar direcciones libres
-        const dirs = [
-          { x: 1, y: 0 },
-          { x: -1, y: 0 },
-          { x: 0, y: 1 },
-          { x: 0, y: -1 }
-        ];
-
-        const validDirs = dirs.filter(d => {
-          // No devolverse inmediatamente salvo que no haya otra opción
-          if (d.x === -en.dirX && d.y === -en.dirY && !hitWall) return false;
-          return !isBlocked(Math.floor(en.x) + 0.5 + d.x * 0.6, Math.floor(en.y) + 0.5 + d.y * 0.6, 0.35);
-        });
-
-        if (validDirs.length > 0) {
-          // Si el jugador está alineado en la misma fila o columna sin muros, intentar acercarse
-          const alignedX = Math.abs(player.y - en.y) < 0.4;
-          const alignedY = Math.abs(player.x - en.x) < 0.4;
-
-          let chosenDir = null;
-          if (alignedX && Math.random() < 0.5) {
-            const desiredX = player.x > en.x ? 1 : -1;
-            chosenDir = validDirs.find(d => d.x === desiredX);
-          } else if (alignedY && Math.random() < 0.5) {
-            const desiredY = player.y > en.y ? 1 : -1;
-            chosenDir = validDirs.find(d => d.y === desiredY);
-          }
-
-          if (!chosenDir) {
-            chosenDir = validDirs[Math.floor(Math.random() * validDirs.length)];
-          }
-
-          en.dirX = chosenDir.x;
-          en.dirY = chosenDir.y;
-          // Centrar para evitar atorarse
-          en.x = Math.floor(en.x) + 0.5;
-          en.y = Math.floor(en.y) + 0.5;
-        } else {
-          // Invertir marcha
-          en.dirX = -en.dirX;
-          en.dirY = -en.dirY;
-        }
+      if (dist <= step) {
+        en.x = tx;
+        en.y = ty;
+        en.target = null;
       } else {
-        en.x = nextX;
-        en.y = nextY;
+        en.x += (tx - en.x) / dist * step;
+        en.y += (ty - en.y) / dist * step;
       }
     }
 
@@ -1223,6 +1522,7 @@
     }
 
     function triggerVictory() {
+      if (gameState !== 'PLAYING') return; // p. ej. si el jugador acaba de morir
       gameState = 'VICTORY';
       sound.victory();
       document.getElementById('victory-score').textContent = score;
@@ -1230,6 +1530,12 @@
     }
 
     function updateHUD() {
+      if (score > record) {
+        record = score;
+        try { localStorage.setItem('fsb-record', record); } catch (e) {}
+      }
+      document.getElementById('hud-level').textContent = level;
+      document.getElementById('hud-record').textContent = record.toString().padStart(4, '0');
       document.getElementById('hud-lives').textContent = '♥'.repeat(Math.max(0, lives));
       document.getElementById('hud-score').textContent = score.toString().padStart(4, '0');
       document.getElementById('hud-bombs').textContent = `${bombs.length}/${player.maxBombs}`;
@@ -1242,7 +1548,7 @@
       ctx.save();
 
       // Aplicar temblor de pantalla si hay explosión
-      if (screenShake > 0) {
+      if (screenShake > 0 && gameState !== 'PAUSED') {
         const shakeX = (Math.random() - 0.5) * screenShake;
         const shakeY = (Math.random() - 0.5) * screenShake;
         ctx.translate(shakeX, shakeY);
@@ -1307,7 +1613,7 @@
       }
 
       // Dibujar Flame Slime (Jugador)
-      if (gameState === 'PLAYING' || gameState === 'START' || gameState === 'VICTORY') {
+      if (gameState === 'PLAYING' || gameState === 'START' || gameState === 'VICTORY' || gameState === 'PAUSED') {
         drawFlameSlimePlayer();
       }
 
@@ -1475,9 +1781,10 @@
 
       // Cuerpo esférico de la bomba
       const grad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 14);
-      grad.addColorStop(0, '#4a5568');
-      grad.addColorStop(0.4, '#1a202c');
-      grad.addColorStop(1, '#000000');
+      const [b1, b2, b3] = skin('bomb');
+      grad.addColorStop(0, b1);
+      grad.addColorStop(0.4, b2);
+      grad.addColorStop(1, b3);
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(0, 0, 13, 0, Math.PI * 2);
@@ -1522,11 +1829,12 @@
 
       // Resplandor cálido exterior
       const fireGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, size / 2);
-      fireGrad.addColorStop(0, '#ffffff');
-      fireGrad.addColorStop(0.2, '#fff176');
-      fireGrad.addColorStop(0.5, '#ff9800');
-      fireGrad.addColorStop(0.85, '#f44336');
-      fireGrad.addColorStop(1, 'rgba(183, 28, 28, 0)');
+      const [f1, f2, f3, f4] = skin('fire');
+      fireGrad.addColorStop(0, f1);
+      fireGrad.addColorStop(0.2, f2);
+      fireGrad.addColorStop(0.5, f3);
+      fireGrad.addColorStop(0.85, f4);
+      fireGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
       ctx.fillStyle = fireGrad;
       ctx.beginPath();
@@ -1534,7 +1842,8 @@
       ctx.fill();
 
       // Rayos de fuego en cruz
-      ctx.fillStyle = 'rgba(255, 235, 59, 0.7)';
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = f2;
       ctx.fillRect(-size / 4, -3, size / 2, 6);
       ctx.fillRect(-3, -size / 4, 6, size / 2);
 
@@ -1575,10 +1884,11 @@
 
       // Cuerpo del Slime: Forma de gota / llama de fuego mediante Curvas Bézier
       const flameGrad = ctx.createLinearGradient(0, 14, 0, -22);
-      flameGrad.addColorStop(0, '#e52d27');    // Base carmesí ardiente
-      flameGrad.addColorStop(0.35, '#ff5722'); // Naranja brillante
-      flameGrad.addColorStop(0.7, '#ffb300');  // Amarillo cálido
-      flameGrad.addColorStop(1, '#fffa65');    // Punta de llama incandescente
+      const [p1, p2, p3, p4] = skin('player');
+      flameGrad.addColorStop(0, p1);
+      flameGrad.addColorStop(0.35, p2);
+      flameGrad.addColorStop(0.7, p3);
+      flameGrad.addColorStop(1, p4);
 
       ctx.fillStyle = flameGrad;
       ctx.beginPath();
@@ -1594,15 +1904,15 @@
       ctx.fill();
 
       // Borde de fuego radiante
-      ctx.strokeStyle = '#ffd54f';
+      ctx.strokeStyle = p3;
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
       // Núcleo interno de magma brillante
       const coreGrad = ctx.createRadialGradient(0, 4, 1, 0, 4, 8);
-      coreGrad.addColorStop(0, '#fff9c4');
-      coreGrad.addColorStop(0.7, '#ffca28');
-      coreGrad.addColorStop(1, 'rgba(255, 87, 34, 0)');
+      coreGrad.addColorStop(0, p4);
+      coreGrad.addColorStop(0.7, p3);
+      coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
       ctx.arc(0, 4, 7, 0, Math.PI * 2);
@@ -1664,6 +1974,19 @@
 
       ctx.save();
       ctx.translate(ex, ey);
+      const [light, mid, dark] = ENEMY_TYPES[en.type].colors;
+      if (en.type === 'fantasma') ctx.globalAlpha = 0.75;
+      if (en.hurt > 0 && Math.floor(animTime * 14) % 2 === 0) ctx.globalAlpha = 0.3;
+      if (en.type === 'duro' && en.hp > 1) ctx.scale(1.15, 1.15);
+      if (en.type === 'jefe') {
+        // Barra de vida (hacia abajo si está en la fila superior)
+        const barY = en.y < 2 ? 22 : -34;
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(-20, barY, 40, 5);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(-20, barY, 40 * en.hp / ENEMY_TYPES.jefe.hp, 5);
+        ctx.scale(1.7, 1.7);
+      }
 
       // Sombra
       ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
@@ -1673,9 +1996,9 @@
 
       // Cuerpo de Slime Azul Gelatinoso
       const slimeGrad = ctx.createRadialGradient(-3, -3, 3, 0, 2, 16);
-      slimeGrad.addColorStop(0, '#90e0ef');  // Azul hielo translúcido
-      slimeGrad.addColorStop(0.5, '#00b4d8'); // Cian vibrante
-      slimeGrad.addColorStop(1, '#0077b6');   // Azul profundo de gelatina
+      slimeGrad.addColorStop(0, light);  // Azul hielo translúcido
+      slimeGrad.addColorStop(0.5, mid); // Cian vibrante
+      slimeGrad.addColorStop(1, dark);   // Azul profundo de gelatina
 
       ctx.fillStyle = slimeGrad;
       ctx.beginPath();
@@ -1746,11 +2069,8 @@
     });
   </script>
   <footer>
-    <hr>
-    <p style="font-size: 12px; color: #666; text-align: center;">
-        Utilizamos cookies propias y de terceros para gestionar la publicidad y analizar el tráfico web. Si continúas navegando, consideramos que aceptas su uso.
-Puedes encontrarme en tiktok https://www.tiktok.com/@coleccionistadefuego
-    </p>
-</footer>
+    <p>Este sitio usa cookies propias y de terceros para mostrar publicidad.</p>
+    <p><a href="Privacy.html">Política de privacidad</a> · <a href="https://www.tiktok.com/@coleccionistadefuego" target="_blank" rel="noopener">TikTok</a></p>
+  </footer>
 </body>
 </html>
