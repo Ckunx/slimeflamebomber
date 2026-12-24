@@ -101,6 +101,8 @@
     canvas {
       display: block;
       image-rendering: pixelated;
+      max-width: 100%;
+      height: auto;
     }
 
     /* Superposiciones de Pantalla (Inicio, Pausa, Fin) */
@@ -230,6 +232,7 @@
       cursor: pointer;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
       transition: background 0.1s;
+      touch-action: none;
     }
 
     .t-btn:active {
@@ -265,6 +268,7 @@
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(198, 40, 40, 0.6);
       transition: transform 0.1s;
+      touch-action: none;
     }
 
     .btn-bomb span {
@@ -302,8 +306,20 @@
       font-family: monospace;
       margin: 12px 0 20px;
     }
+
+    /* Pantallas compactas en móvil para que quepan sobre el lienzo */
+    @media (max-width: 600px) {
+      .overlay-screen { padding: 8px; justify-content: safe center; overflow-y: auto; }
+      .game-title { font-size: 19px; margin-bottom: 4px; }
+      .game-subtitle { font-size: 11px; margin-bottom: 8px; }
+      .story-badge, .controls-hint { display: none; }
+      .result-score { font-size: 16px; margin: 4px 0 10px; }
+      .btn { padding: 8px 18px; font-size: 13px; }
+      .hud { font-size: 12px; padding: 4px 6px; }
+      .hud .icon { font-size: 14px; }
+    }
   </style>
-<script src="/_aistudio-iframe.js?v=6634132a"></script></head>
+</head>
 <body>
 
   <div class="game-wrapper">
@@ -333,7 +349,7 @@
 
     <!-- Contenedor del Lienzo y Overlays -->
     <div class="canvas-container" id="canvas-container">
-      <canvas id="gameCanvas" width="560" height="440"></canvas>
+      <canvas id="gameCanvas" width="560" height="411"></canvas>
 
       <!-- Pantalla de Inicio -->
       <div id="screen-start" class="overlay-screen">
@@ -520,7 +536,7 @@
     const ROWS = 11;
     const TILE_SIZE = 40; // 15*40 = 600px de ancho aprox, escalado a 560x440
     const CANVAS_WIDTH = 560;
-    const CANVAS_HEIGHT = 440;
+    const CANVAS_HEIGHT = 411; // 11 filas * CELL_SIZE
     const SCALE_X = CANVAS_WIDTH / (COLS * 32);
     const CELL_SIZE = CANVAS_WIDTH / COLS; // ~37.33px
 
@@ -577,6 +593,10 @@
       bomb: false
     };
 
+    function releaseKeys() {
+      keys.up = keys.down = keys.left = keys.right = false;
+    }
+
     function setupInput() {
       window.addEventListener('keydown', (e) => {
         if (['ArrowUp', 'KeyW'].includes(e.code)) { keys.up = true; e.preventDefault(); }
@@ -604,15 +624,14 @@
         if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
       });
 
-      // Asistentes para botones táctiles
+      // Asistentes para botones táctiles (dedo y ratón)
       const bindTouch = (id, keyName) => {
         const el = document.getElementById(id);
         if (!el) return;
-        const setKey = (val) => (e) => { e.preventDefault(); sound.init(); keys[keyName] = val; };
-        el.addEventListener('touchstart', setKey(true));
-        el.addEventListener('touchend', setKey(false));
-        el.addEventListener('mousedown', setKey(true));
-        el.addEventListener('mouseup', setKey(false));
+        el.addEventListener('pointerdown', (e) => { e.preventDefault(); sound.init(); keys[keyName] = true; });
+        const release = () => { keys[keyName] = false; };
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => el.addEventListener(type, release));
+        el.addEventListener('contextmenu', (e) => e.preventDefault());
       };
 
       bindTouch('t-up', 'up');
@@ -621,8 +640,12 @@
       bindTouch('t-right', 'right');
 
       const btnBomb = document.getElementById('t-bomb');
-      btnBomb.addEventListener('touchstart', (e) => { e.preventDefault(); sound.init(); placeBomb(); });
-      btnBomb.addEventListener('click', (e) => { sound.init(); placeBomb(); });
+      btnBomb.addEventListener('pointerdown', (e) => { e.preventDefault(); sound.init(); placeBomb(); });
+      btnBomb.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Si se cambia de pestaña o de app, soltar todas las direcciones
+      window.addEventListener('blur', releaseKeys);
+      document.addEventListener('visibilitychange', releaseKeys);
 
       // Botón Silenciar
       const btnMute = document.getElementById('btn-mute');
@@ -638,7 +661,11 @@
     }
 
     // --- INICIALIZACIÓN DE NIVEL Y MAPA ---
+    let victoryTimer = null;
+
     function initLevel() {
+      clearTimeout(victoryTimer);
+      floatingTexts = [];
       grid = [];
       itemsGrid = [];
       bombs = [];
@@ -1003,9 +1030,7 @@
 
             // Comprobar si eliminó a todos
             if (enemies.length === 0) {
-              setTimeout(() => {
-                triggerVictory();
-              }, 400);
+              victoryTimer = setTimeout(triggerVictory, 400);
             }
           }
         }
@@ -1223,6 +1248,7 @@
     }
 
     function triggerVictory() {
+      if (gameState !== 'PLAYING') return; // p. ej. si el jugador acaba de morir
       gameState = 'VICTORY';
       sound.victory();
       document.getElementById('victory-score').textContent = score;
