@@ -218,6 +218,7 @@
       grid-template-columns: repeat(3, 46px);
       grid-template-rows: repeat(3, 46px);
       gap: 4px;
+      touch-action: none;
     }
 
     .t-btn {
@@ -235,7 +236,7 @@
       touch-action: none;
     }
 
-    .t-btn:active {
+    .t-btn.on {
       background: #ff5722;
       border-color: #ff8a65;
       transform: scale(0.94);
@@ -443,9 +444,11 @@
     <h2>Cómo jugar</h2>
     <ul>
       <li>En ordenador: muévete con WASD o las flechas, pon bombas con Espacio y pausa con P o Esc.</li>
-      <li>En móvil: usa la cruceta, el botón de bomba y el botón de pausa.</li>
+      <li>En móvil: desliza el dedo por la cruceta y usa el botón de bomba y el botón de pausa.</li>
       <li>Cada bomba explota a los 2,5 segundos en forma de cruz y puede detonar otras bombas.</li>
       <li>Los muros de piedra resisten las explosiones; los bloques de ladrillo se rompen.</li>
+      <li>Las bombas son sólidas: no puedes atravesarlas.</li>
+      <li>Los enemigos te persiguen. Desde el nivel 2 aparecen los verdes rápidos, en el 3 los grises que aguantan dos explosiones y en el 4 los fantasmas morados que atraviesan bloques.</li>
       <li>Tu propio fuego también te hace daño. Empiezas con 3 vidas.</li>
     </ul>
 
@@ -657,6 +660,7 @@
 
     function releaseKeys() {
       keys.up = keys.down = keys.left = keys.right = false;
+      document.querySelectorAll('.t-btn.on').forEach(el => el.classList.remove('on'));
     }
 
     function setupInput() {
@@ -688,20 +692,30 @@
         if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
       });
 
-      // Asistentes para botones táctiles (dedo y ratón)
-      const bindTouch = (id, keyName) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.addEventListener('pointerdown', (e) => { e.preventDefault(); sound.init(); keys[keyName] = true; });
-        const release = () => { keys[keyName] = false; };
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => el.addEventListener(type, release));
-        el.addEventListener('contextmenu', (e) => e.preventDefault());
+      // Cruceta deslizante: la dirección sigue al dedo sin necesidad de levantarlo
+      const dpad = document.querySelector('.d-pad');
+      let dpadPointer = null;
+      const steer = (e) => {
+        const r = dpad.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        releaseKeys();
+        if (Math.hypot(dx, dy) < 14) return;
+        const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+        keys[dir] = true;
+        document.getElementById('t-' + dir).classList.add('on');
       };
-
-      bindTouch('t-up', 'up');
-      bindTouch('t-down', 'down');
-      bindTouch('t-left', 'left');
-      bindTouch('t-right', 'right');
+      dpad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        sound.init();
+        dpadPointer = e.pointerId;
+        dpad.setPointerCapture(e.pointerId);
+        steer(e);
+      });
+      dpad.addEventListener('pointermove', (e) => { if (e.pointerId === dpadPointer) steer(e); });
+      const end = (e) => { if (e.pointerId === dpadPointer) { dpadPointer = null; releaseKeys(); } };
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dpad.addEventListener(t, end));
+      dpad.addEventListener('contextmenu', (e) => e.preventDefault());
 
       const btnBomb = document.getElementById('t-bomb');
       btnBomb.addEventListener('pointerdown', (e) => { e.preventDefault(); sound.init(); placeBomb(); });
@@ -810,12 +824,19 @@
         const r = Math.floor(Math.random() * (ROWS - 2)) + 1;
         const dist = Math.hypot(c - player.x, r - player.y);
         if (grid[r][c] === TILE_EMPTY && dist > 4) {
+          // Tipos nuevos según el nivel: rápido (2), duro (3) y fantasma (4)
+          const tipos = ['normal', 'rapido', 'duro', 'fantasma'].slice(0, Math.min(level, 4));
+          const type = tipos[enemies.length % tipos.length];
           enemies.push({
+            type,
+            hp: ENEMY_TYPES[type].hp,
+            hurt: 0,
+            target: null,
             x: c + 0.5,
             y: r + 0.5,
             dirX: Math.random() < 0.5 ? 1 : -1,
             dirY: 0,
-            speed: 1.6 + Math.min(level * 0.2, 1.2),
+            speed: (1.4 + Math.min(level * 0.15, 0.9)) * ENEMY_TYPES[type].speed,
             squash: 1,
             animOffset: Math.random() * 10
           });
@@ -1031,28 +1052,30 @@
 
       if (moveX !== 0) {
         const nextX = player.x + moveX * pSpeed;
-        if (!isBlocked(nextX, player.y, radius)) {
+        if (!isBlocked(nextX, player.y, radius, player.x, player.y)) {
           player.x = nextX;
         } else {
           // Asistencia de esquina: alinear al centro de la fila si está cerca
           const targetY = Math.floor(player.y) + 0.5;
           const diffY = targetY - player.y;
           if (Math.abs(diffY) < 0.3) {
-            player.y += Math.sign(diffY) * pSpeed * 0.8;
+            const y2 = player.y + Math.sign(diffY) * Math.min(pSpeed * 0.8, Math.abs(diffY));
+            if (!isBlocked(player.x, y2, radius, player.x, player.y)) player.y = y2;
           }
         }
       }
 
       if (moveY !== 0) {
         const nextY = player.y + moveY * pSpeed;
-        if (!isBlocked(player.x, nextY, radius)) {
+        if (!isBlocked(player.x, nextY, radius, player.x, player.y)) {
           player.y = nextY;
         } else {
           // Asistencia de esquina en X
           const targetX = Math.floor(player.x) + 0.5;
           const diffX = targetX - player.x;
           if (Math.abs(diffX) < 0.3) {
-            player.x += Math.sign(diffX) * pSpeed * 0.8;
+            const x2 = player.x + Math.sign(diffX) * Math.min(pSpeed * 0.8, Math.abs(diffX));
+            if (!isBlocked(x2, player.y, radius, player.x, player.y)) player.x = x2;
           }
         }
       }
@@ -1103,7 +1126,12 @@
         for (let j = enemies.length - 1; j >= 0; j--) {
           const en = enemies[j];
           const dist = Math.hypot(en.x - (f.cx + 0.5), en.y - (f.cy + 0.5));
-          if (dist < 0.65) {
+          if (dist < 0.65 && !(en.hurt > 0)) {
+            if (--en.hp > 0) {
+              en.hurt = 0.8; // aguanta el primer golpe
+              sound.enemyHit();
+              continue;
+            }
             spawnSlimeSplatter(en.x, en.y);
             enemies.splice(j, 1);
             score += 150;
@@ -1160,7 +1188,7 @@
     }
 
     // Comprobación de Colisión en la Cuadrícula
-    function isBlocked(x, y, radius) {
+    function isBlocked(x, y, radius, fromX, fromY) {
       const minX = Math.floor(x - radius);
       const maxX = Math.floor(x + radius);
       const minY = Math.floor(y - radius);
@@ -1171,77 +1199,96 @@
           if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
           if (grid[r][c] !== TILE_EMPTY) return true;
 
-          // Las bombas bloquean a menos que el jugador aún esté saliendo de su celda
-          const hasBomb = bombs.find(b => b.cellX === c && b.cellY === r);
-          if (hasBomb) {
-            const dist = Math.hypot(x - (c + 0.5), y - (r + 0.5));
-            if (dist > 0.85) return true;
+          // Las bombas son sólidas: solo se puede salir de la que ya estás pisando
+          if (bombs.some(k => k.cellX === c && k.cellY === r)) {
+            const yaEncima = Math.abs(fromX - (c + 0.5)) < 0.5 + radius &&
+                             Math.abs(fromY - (r + 0.5)) < 0.5 + radius;
+            if (!yaEncima) return true;
           }
         }
       }
       return false;
     }
 
-    // IA y Movimiento de los Slimes Azules
+    // IA de los enemigos: se mueven de celda en celda buscando al jugador
+    const ENEMY_TYPES = {
+      normal:   { speed: 1,    hp: 1, colors: ['#90e0ef', '#00b4d8', '#0077b6'] },
+      rapido:   { speed: 1.45, hp: 1, colors: ['#d9f99d', '#65a30d', '#365314'] },
+      duro:     { speed: 0.75, hp: 2, colors: ['#cbd5e1', '#64748b', '#1e293b'] },
+      fantasma: { speed: 0.8,  hp: 1, colors: ['#e9d5ff', '#a855f7', '#581c87'] }
+    };
+
+    function enemyCanEnter(en, c, r) {
+      if (r < 1 || r >= ROWS - 1 || c < 1 || c >= COLS - 1) return false;
+      if (grid[r][c] === TILE_WALL) return false;
+      if (grid[r][c] === TILE_BLOCK && en.type !== 'fantasma') return false;
+      return !bombs.some(b => b.cellX === c && b.cellY === r);
+    }
+
+    // Búsqueda en anchura: primer paso hacia el jugador (o hacia la celda alcanzable más cercana)
+    function chaseStep(en, cx, cy) {
+      const goalX = Math.floor(player.x), goalY = Math.floor(player.y);
+      const queue = [{ c: cx, r: cy, first: null }];
+      const seen = new Set([cx + ',' + cy]);
+      let best = queue[0], bestDist = Math.abs(cx - goalX) + Math.abs(cy - goalY);
+      for (let i = 0; i < queue.length; i++) {
+        const n = queue[i];
+        const d = Math.abs(n.c - goalX) + Math.abs(n.r - goalY);
+        if (d < bestDist) { best = n; bestDist = d; }
+        if (d === 0) break;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const c = n.c + dx, r = n.r + dy, key = c + ',' + r;
+          if (seen.has(key) || !enemyCanEnter(en, c, r)) continue;
+          seen.add(key);
+          queue.push({ c, r, first: n.first || { c, r } });
+        }
+      }
+      return best.first;
+    }
+
+    function chooseTarget(en) {
+      const cx = Math.floor(en.x), cy = Math.floor(en.y);
+      const options = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+        .map(([dx, dy]) => ({ c: cx + dx, r: cy + dy }))
+        .filter(o => enemyCanEnter(en, o.c, o.r));
+      // Persiguen casi siempre, más cuanto mayor es el nivel; a veces dudan
+      const chase = Math.random() < Math.min(0.65 + level * 0.05, 0.92);
+      let next = chase ? chaseStep(en, cx, cy) : null;
+      if (!next) next = options[Math.floor(Math.random() * options.length)];
+      if (!next) { en.target = null; en.dirX = 0; en.dirY = 0; return; }
+      en.from = { c: cx, r: cy };
+      en.target = next;
+      en.dirX = next.c - cx;
+      en.dirY = next.r - cy;
+    }
+
     function updateBlueSlime(en, dt) {
       en.squash = 1 + Math.sin(animTime * 10 + en.animOffset) * 0.1;
+      if (en.hurt > 0) en.hurt -= dt;
+      if (!en.target) chooseTarget(en);
+      if (!en.target) return;
+
+      let tx = en.target.c + 0.5, ty = en.target.r + 0.5;
+      let dist = Math.hypot(tx - en.x, ty - en.y);
+
+      // Si aparece una bomba delante, dar media vuelta
+      if (dist > 0.5 && bombs.some(b => b.cellX === en.target.c && b.cellY === en.target.r)) {
+        [en.target, en.from] = [en.from, en.target];
+        en.dirX = -en.dirX;
+        en.dirY = -en.dirY;
+        tx = en.target.c + 0.5;
+        ty = en.target.r + 0.5;
+        dist = Math.hypot(tx - en.x, ty - en.y);
+      }
 
       const step = en.speed * dt;
-      let nextX = en.x + en.dirX * step;
-      let nextY = en.y + en.dirY * step;
-
-      // Colisión simple contra paredes o bombas
-      const hitWall = isBlocked(nextX, nextY, 0.35);
-
-      // En cada cruce de celda, pequeña probabilidad de girar o perseguir
-      const nearCenter = Math.abs((en.x % 1) - 0.5) < 0.08 && Math.abs((en.y % 1) - 0.5) < 0.08;
-
-      if (hitWall || (nearCenter && Math.random() < 0.04)) {
-        // Buscar direcciones libres
-        const dirs = [
-          { x: 1, y: 0 },
-          { x: -1, y: 0 },
-          { x: 0, y: 1 },
-          { x: 0, y: -1 }
-        ];
-
-        const validDirs = dirs.filter(d => {
-          // No devolverse inmediatamente salvo que no haya otra opción
-          if (d.x === -en.dirX && d.y === -en.dirY && !hitWall) return false;
-          return !isBlocked(Math.floor(en.x) + 0.5 + d.x * 0.6, Math.floor(en.y) + 0.5 + d.y * 0.6, 0.35);
-        });
-
-        if (validDirs.length > 0) {
-          // Si el jugador está alineado en la misma fila o columna sin muros, intentar acercarse
-          const alignedX = Math.abs(player.y - en.y) < 0.4;
-          const alignedY = Math.abs(player.x - en.x) < 0.4;
-
-          let chosenDir = null;
-          if (alignedX && Math.random() < 0.5) {
-            const desiredX = player.x > en.x ? 1 : -1;
-            chosenDir = validDirs.find(d => d.x === desiredX);
-          } else if (alignedY && Math.random() < 0.5) {
-            const desiredY = player.y > en.y ? 1 : -1;
-            chosenDir = validDirs.find(d => d.y === desiredY);
-          }
-
-          if (!chosenDir) {
-            chosenDir = validDirs[Math.floor(Math.random() * validDirs.length)];
-          }
-
-          en.dirX = chosenDir.x;
-          en.dirY = chosenDir.y;
-          // Centrar para evitar atorarse
-          en.x = Math.floor(en.x) + 0.5;
-          en.y = Math.floor(en.y) + 0.5;
-        } else {
-          // Invertir marcha
-          en.dirX = -en.dirX;
-          en.dirY = -en.dirY;
-        }
+      if (dist <= step) {
+        en.x = tx;
+        en.y = ty;
+        en.target = null;
       } else {
-        en.x = nextX;
-        en.y = nextY;
+        en.x += (tx - en.x) / dist * step;
+        en.y += (ty - en.y) / dist * step;
       }
     }
 
@@ -1778,6 +1825,10 @@
 
       ctx.save();
       ctx.translate(ex, ey);
+      const [light, mid, dark] = ENEMY_TYPES[en.type].colors;
+      if (en.type === 'fantasma') ctx.globalAlpha = 0.75;
+      if (en.hurt > 0 && Math.floor(animTime * 14) % 2 === 0) ctx.globalAlpha = 0.3;
+      if (en.type === 'duro' && en.hp > 1) ctx.scale(1.15, 1.15);
 
       // Sombra
       ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
@@ -1787,9 +1838,9 @@
 
       // Cuerpo de Slime Azul Gelatinoso
       const slimeGrad = ctx.createRadialGradient(-3, -3, 3, 0, 2, 16);
-      slimeGrad.addColorStop(0, '#90e0ef');  // Azul hielo translúcido
-      slimeGrad.addColorStop(0.5, '#00b4d8'); // Cian vibrante
-      slimeGrad.addColorStop(1, '#0077b6');   // Azul profundo de gelatina
+      slimeGrad.addColorStop(0, light);  // Azul hielo translúcido
+      slimeGrad.addColorStop(0.5, mid); // Cian vibrante
+      slimeGrad.addColorStop(1, dark);   // Azul profundo de gelatina
 
       ctx.fillStyle = slimeGrad;
       ctx.beginPath();
