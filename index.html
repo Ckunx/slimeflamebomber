@@ -449,6 +449,7 @@
       <li>Los muros de piedra resisten las explosiones; los bloques de ladrillo se rompen.</li>
       <li>Las bombas son sólidas: no puedes atravesarlas.</li>
       <li>Los enemigos te persiguen. Desde el nivel 2 aparecen los verdes rápidos, en el 3 los grises que aguantan dos explosiones y en el 4 los fantasmas morados que atraviesan bloques.</li>
+      <li>Cada 5 niveles aparece un jefe: necesita cinco explosiones y suelta un slime cada vez que aguanta un golpe.</li>
       <li>Tu propio fuego también te hace daño. Empiezas con 3 vidas.</li>
     </ul>
 
@@ -809,15 +810,19 @@
 
       // Generar Slimes Azules enemigos según el nivel
       enemies = [];
-      const enemyCount = Math.min(3 + level * 2, 9);
+      const bossLevel = level % 5 === 0;
+      const enemyCount = bossLevel ? 3 : Math.min(3 + level * 2, 9);
       for (let i = 0; i < enemyCount; i++) {
-        spawnBlueSlime();
+        spawnBlueSlime(bossLevel && i === 0 ? 'jefe' : null);
+      }
+      if (bossLevel) {
+        floatingTexts.push({ text: '¡JEFE! 👑', x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, color: '#fb7185', life: 2.0 });
       }
 
       updateHUD();
     }
 
-    function spawnBlueSlime() {
+    function spawnBlueSlime(forcedType) {
       // Buscar una celda vacía lejos del jugador
       for (let tries = 0; tries < 200; tries++) {
         const c = Math.floor(Math.random() * (COLS - 2)) + 1;
@@ -826,7 +831,7 @@
         if (grid[r][c] === TILE_EMPTY && dist > 4) {
           // Tipos nuevos según el nivel: rápido (2), duro (3) y fantasma (4)
           const tipos = ['normal', 'rapido', 'duro', 'fantasma'].slice(0, Math.min(level, 4));
-          const type = tipos[enemies.length % tipos.length];
+          const type = forcedType || tipos[enemies.length % tipos.length];
           enemies.push({
             type,
             hp: ENEMY_TYPES[type].hp,
@@ -1126,15 +1131,24 @@
         for (let j = enemies.length - 1; j >= 0; j--) {
           const en = enemies[j];
           const dist = Math.hypot(en.x - (f.cx + 0.5), en.y - (f.cy + 0.5));
-          if (dist < 0.65 && !(en.hurt > 0)) {
+          const boss = en.type === 'jefe';
+          if (dist < (boss ? 0.8 : 0.65) && !(en.hurt > 0)) {
             if (--en.hp > 0) {
-              en.hurt = 0.8; // aguanta el primer golpe
+              en.hurt = boss ? 1.2 : 0.8; // aguanta el golpe
+              if (boss) {
+                enemies.push({
+                  type: 'normal', hp: 1, hurt: 1.2, target: null,
+                  x: Math.floor(en.x) + 0.5, y: Math.floor(en.y) + 0.5,
+                  dirX: 0, dirY: 0, speed: 1.6, squash: 1, animOffset: Math.random() * 10
+                });
+                updateHUD();
+              }
               sound.enemyHit();
               continue;
             }
             spawnSlimeSplatter(en.x, en.y);
             enemies.splice(j, 1);
-            score += 150;
+            score += boss ? 1000 : 150;
             sound.enemyHit();
             updateHUD();
 
@@ -1158,7 +1172,7 @@
         // Colisión enemigo con jugador
         if (player.invulnerable <= 0) {
           const distToPlayer = Math.hypot(player.x - en.x, player.y - en.y);
-          if (distToPlayer < 0.65) {
+          if (distToPlayer < (en.type === 'jefe' ? 0.8 : 0.65)) {
             damagePlayer();
           }
         }
@@ -1215,7 +1229,8 @@
       normal:   { speed: 1,    hp: 1, colors: ['#90e0ef', '#00b4d8', '#0077b6'] },
       rapido:   { speed: 1.45, hp: 1, colors: ['#d9f99d', '#65a30d', '#365314'] },
       duro:     { speed: 0.75, hp: 2, colors: ['#cbd5e1', '#64748b', '#1e293b'] },
-      fantasma: { speed: 0.8,  hp: 1, colors: ['#e9d5ff', '#a855f7', '#581c87'] }
+      fantasma: { speed: 0.8,  hp: 1, colors: ['#e9d5ff', '#a855f7', '#581c87'] },
+      jefe:     { speed: 0.7,  hp: 5, colors: ['#fecdd3', '#e11d48', '#4c0519'] }
     };
 
     function enemyCanEnter(en, c, r) {
@@ -1829,6 +1844,15 @@
       if (en.type === 'fantasma') ctx.globalAlpha = 0.75;
       if (en.hurt > 0 && Math.floor(animTime * 14) % 2 === 0) ctx.globalAlpha = 0.3;
       if (en.type === 'duro' && en.hp > 1) ctx.scale(1.15, 1.15);
+      if (en.type === 'jefe') {
+        // Barra de vida (hacia abajo si está en la fila superior)
+        const barY = en.y < 2 ? 22 : -34;
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(-20, barY, 40, 5);
+        ctx.fillStyle = '#fb7185';
+        ctx.fillRect(-20, barY, 40 * en.hp / ENEMY_TYPES.jefe.hp, 5);
+        ctx.scale(1.7, 1.7);
+      }
 
       // Sombra
       ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
