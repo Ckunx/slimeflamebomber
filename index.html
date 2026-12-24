@@ -332,6 +332,7 @@
     .skin { background: #182030; border: 2px solid #2a3752; border-radius: 10px; color: var(--text-light); padding: 8px 2px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .skin.equipped { border-color: var(--accent-gold); }
     .skin:disabled { opacity: 0.5; cursor: default; }
+    .mission { background: #182030; border: 1px solid #2a3752; border-radius: 10px; padding: 10px; margin-top: 10px; text-align: left; font-size: 14px; }
     .swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #94a3b8; }
 
     /* Pantallas compactas en móvil para que quepan sobre el lienzo */
@@ -378,8 +379,14 @@
       <div class="hud-stat">NIVEL <span id="hud-level" class="hud-val">1</span></div>
       <div class="hud-stat">🏆 <span id="hud-record" class="hud-val">0000</span></div>
       <div class="hud-stat">🪙 <span id="hud-coins" class="hud-val">0</span></div>
-      <button id="btn-shop" class="btn-small-toggle" aria-label="Tienda">🛒 Tienda</button>
       <button id="btn-pause" class="btn-small-toggle" aria-label="Pausa">⏸</button>
+    </div>
+
+    <div class="hud">
+      <button id="btn-shop" class="btn-small-toggle">🛒 Tienda</button>
+      <button id="btn-missions" class="btn-small-toggle">🎯 Misiones</button>
+      <button id="btn-music" class="btn-small-toggle">🎵 Sí</button>
+      <button id="btn-vibe" class="btn-small-toggle">📳 Sí</button>
     </div>
 
     <!-- Contenedor del Lienzo y Overlays -->
@@ -418,6 +425,7 @@
         <button id="btn-restart" class="btn">
           <span>🔄 INTENTAR DE NUEVO</span>
         </button>
+        <button class="btn-small-toggle btn-share" style="margin-top: 8px;">📤 Compartir puntuación</button>
       </div>
 
       <!-- Pantalla de Victoria -->
@@ -428,6 +436,7 @@
         <button id="btn-next" class="btn">
           <span>⚡ SIGUIENTE NIVEL</span>
         </button>
+        <button class="btn-small-toggle btn-share" style="margin-top: 8px;">📤 Compartir puntuación</button>
       </div>
     </div>
 
@@ -445,6 +454,7 @@
           💣
           <span>BOMBA</span>
         </button>
+        <button class="btn-small-toggle" id="t-remote" hidden>🎇 Detonar</button>
         <button class="btn-small-toggle" id="btn-mute">🔊 Sonido</button>
       </div>
     </div>
@@ -456,6 +466,14 @@
       <p>Tus monedas: 🪙 <b id="shop-coins">0</b></p>
       <div id="shop-list"></div>
       <button id="btn-shop-close" class="btn" style="margin-top: 20px;">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="missions" class="shop hidden">
+    <div class="shop-box">
+      <div class="game-title">Misiones de hoy</div>
+      <div id="mission-list"></div>
+      <button id="btn-missions-close" class="btn" style="margin-top: 20px;">Cerrar</button>
     </div>
   </div>
 
@@ -471,7 +489,7 @@
       <li>Los muros de piedra resisten las explosiones; los bloques de ladrillo se rompen.</li>
       <li>Las bombas son sólidas: no puedes atravesarlas.</li>
       <li>Los enemigos te persiguen. Desde el nivel 2 aparecen los verdes rápidos, en el 3 los grises que aguantan dos explosiones y en el 4 los fantasmas morados que atraviesan bloques.</li>
-      <li>Cada 5 niveles aparece un jefe: necesita cinco explosiones y suelta un slime cada vez que aguanta un golpe.</li>
+      <li>Cada 5 niveles aparece un jefe: necesita cinco explosiones y suelta un enemigo cada vez que aguanta un golpe.</li>
       <li>Tu propio fuego también te hace daño. Empiezas con 3 vidas.</li>
     </ul>
 
@@ -483,6 +501,15 @@
       <li>⚡ Velocidad: te mueves más rápido.</li>
       <li>❤️ Vida: recuperas o ganas una vida (hasta 5).</li>
     </ul>
+
+    <ul>
+      <li>👟 Patada: empuja las bombas al caminar contra ellas.</li>
+      <li>🛡️ Escudo: aguanta un golpe.</li>
+      <li>🎇 Detonador: explota tus bombas cuando quieras (botón Detonar o tecla E).</li>
+    </ul>
+
+    <h2>Mundos y misiones</h2>
+    <p>Cada 5 niveles cambia el mundo: Mazmorra, Hielo, Lava y Bosque, cada uno con su jefe. Además, cada día hay tres misiones que dan monedas.</p>
 
     <h2>Puntuación</h2>
     <p>Bloque roto: 20 puntos. Potenciador: 75. Slime azul: 150. Nivel superado: 500. Tu récord se guarda en este navegador.</p>
@@ -620,6 +647,123 @@
 
     const sound = new SoundEngine();
 
+    // --- MUNDOS: cambian cada 5 niveles, cada uno con su jefe ---
+    const WORLDS = [
+      { name: 'Mazmorra', floor: ['#131926', '#101521'], wall: ['#1e2638', '#334155'], block: ['#7c2d12', '#9a3412', '#ff7849'],
+        boss: { name: 'Rey Carmesí', colors: ['#fecdd3', '#e11d48', '#4c0519'], minion: 'normal', speed: 0.7 }, notes: [220, 262, 330, 262, 196, 247, 294, 247] },
+      { name: 'Hielo', floor: ['#17324a', '#122a40'], wall: ['#3b6b8f', '#9bd3f0'], block: ['#5aa9d6', '#a5e3fb', '#e0f7ff'],
+        boss: { name: 'Coloso Helado', colors: ['#ffffff', '#38bdf8', '#075985'], minion: 'rapido', speed: 0.95 }, notes: [330, 392, 494, 392, 294, 370, 440, 370] },
+      { name: 'Lava', floor: ['#2a1210', '#220e0c'], wall: ['#3a2a28', '#6b4a44'], block: ['#57534e', '#78716c', '#f97316'],
+        boss: { name: 'Señor del Magma', colors: ['#fca5a5', '#7f1d1d', '#1c1917'], minion: 'fantasma', speed: 0.75 }, notes: [165, 196, 233, 196, 147, 175, 208, 175] },
+      { name: 'Bosque', floor: ['#14281a', '#102216'], wall: ['#3f3a24', '#6b6440'], block: ['#166534', '#22a04a', '#86efac'],
+        boss: { name: 'Guardián del Bosque', colors: ['#ecfccb', '#4d7c0f', '#1a2e05'], minion: 'duro', speed: 0.7 }, notes: [262, 330, 392, 440, 392, 330, 294, 330] }
+    ];
+    const world = () => WORLDS[Math.floor((level - 1) / 5) % WORLDS.length];
+
+    const prefs = { music: true, vibe: true };
+    try { Object.assign(prefs, JSON.parse(localStorage.getItem('fsb-ajustes'))); } catch (e) {}
+    function savePrefs() {
+      try { localStorage.setItem('fsb-ajustes', JSON.stringify(prefs)); } catch (e) {}
+      document.getElementById('btn-music').textContent = prefs.music ? '🎵 Sí' : '🎵 No';
+      document.getElementById('btn-vibe').textContent = prefs.vibe ? '📳 Sí' : '📳 No';
+    }
+    function vibrate(ms) { if (prefs.vibe && navigator.vibrate) navigator.vibrate(ms); }
+
+    // Música: un bucle corto por mundo, sintetizado en el navegador
+    let beat = 0;
+    setInterval(() => {
+      if (gameState !== 'PLAYING' || !prefs.music || sound.muted || document.hidden) return;
+      const notes = world().notes;
+      sound.playTone(notes[beat % notes.length], 'triangle', 0.2, 0.05);
+      if (beat % 4 === 0) sound.playTone(notes[beat % notes.length] / 2, 'square', 0.3, 0.03);
+      beat++;
+    }, 240);
+
+    // --- MISIONES DIARIAS: tres al día ---
+    const MISSION_POOL = [
+      { id: 'kill',  text: 'Derrota 20 slimes',        goal: 20, reward: 80 },
+      { id: 'block', text: 'Rompe 60 bloques',         goal: 60, reward: 60 },
+      { id: 'item',  text: 'Recoge 8 potenciadores',   goal: 8,  reward: 60 },
+      { id: 'level', text: 'Llega al nivel 4',         goal: 4,  reward: 90 },
+      { id: 'boss',  text: 'Derrota a un jefe',        goal: 1,  reward: 150 },
+      { id: 'win',   text: 'Supera 3 niveles',         goal: 3,  reward: 80 }
+    ];
+    let daily = { day: '', progress: {} };
+    try { daily = JSON.parse(localStorage.getItem('fsb-misiones')) || daily; } catch (e) {}
+    function todaysMissions() {
+      const now = new Date();
+      const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      if (daily.day !== day) daily = { day, progress: {} };
+      const start = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      return [0, 1, 2].map(i => MISSION_POOL[(start + i * 2) % MISSION_POOL.length]);
+    }
+    function mission(id, value) {
+      const m = todaysMissions().find(x => x.id === id);
+      if (!m) return;
+      const before = daily.progress[id] || 0;
+      if (before >= m.goal) return;
+      // "level" guarda el máximo alcanzado; el resto suma
+      const after = Math.min(m.goal, id === 'level' ? Math.max(before, value) : before + 1);
+      daily.progress[id] = after;
+      if (after >= m.goal) {
+        wallet.coins += m.reward;
+        saveWallet();
+        floatingTexts.push({ text: `¡MISIÓN! +${m.reward} 🪙`, x: CANVAS_WIDTH / 2, y: 60, color: '#fde047', life: 2.0 });
+        sound.powerup();
+      }
+      try { localStorage.setItem('fsb-misiones', JSON.stringify(daily)); } catch (e) {}
+    }
+    function openMissions() {
+      if (gameState === 'PLAYING') togglePause();
+      releaseKeys();
+      document.getElementById('mission-list').innerHTML = todaysMissions().map(m => {
+        const done = daily.progress[m.id] || 0;
+        return `<div class="mission"><b>${m.text}</b><br>${done >= m.goal ? '✔ Completada' : done + ' / ' + m.goal} · 🪙 ${m.reward}</div>`;
+      }).join('');
+      document.getElementById('missions').classList.remove('hidden');
+    }
+    function closeMissions() { document.getElementById('missions').classList.add('hidden'); }
+
+    async function shareScore() {
+      const text = `He hecho ${score} puntos (nivel ${level}) en Flame Slime Bomber. ¿Me superas? https://slimebomber.com`;
+      try {
+        if (navigator.share) await navigator.share({ text });
+        else {
+          await navigator.clipboard.writeText(text);
+          document.querySelectorAll('.btn-share').forEach(b => b.textContent = '✔ Copiado');
+          setTimeout(() => document.querySelectorAll('.btn-share').forEach(b => b.textContent = '📤 Compartir puntuación'), 2000);
+        }
+      } catch (e) {} // el jugador canceló
+    }
+
+    // --- DETONADOR Y PATADA ---
+    function detonateRemote() {
+      if (gameState !== 'PLAYING' || !player.remote || !bombs.length) return;
+      bombs[0].timer = 0;
+    }
+    function tryKick(dx, dy) {
+      if (!player.kick) return;
+      const c = Math.floor(player.x) + dx, r = Math.floor(player.y) + dy;
+      const b = bombs.find(k => k.cellX === c && k.cellY === r);
+      if (b && !b.dir) { b.dir = { dx, dy }; b.slide = 0; }
+    }
+    function slideBomb(b, dt) {
+      b.ox = (b.ox || 0) * Math.max(0, 1 - dt * 25);
+      b.oy = (b.oy || 0) * Math.max(0, 1 - dt * 25);
+      if (!b.dir) return;
+      b.slide -= dt;
+      if (b.slide > 0) return;
+      const c = b.cellX + b.dir.dx, r = b.cellY + b.dir.dy;
+      const busy = grid[r][c] !== TILE_EMPTY || bombs.some(k => k !== b && k.cellX === c && k.cellY === r) ||
+        enemies.some(e => Math.floor(e.x) === c && Math.floor(e.y) === r);
+      if (busy) { b.dir = null; return; }
+      b.cellX = c;
+      b.cellY = r;
+      b.ox = -b.dir.dx;
+      b.oy = -b.dir.dy;
+      b.slide = 0.09;
+    }
+
     // --- TIENDA DE SKINS (monedas del juego, sin dinero real) ---
     const SKINS = {
       player: { title: 'Personaje', items: [
@@ -738,6 +882,9 @@
     const ITEM_FIRE = 2;   // +1 radio de fuego
     const ITEM_SPEED = 3;  // +velocidad
     const ITEM_HEART = 4;  // +1 vida
+    const ITEM_KICK = 5;   // patear bombas
+    const ITEM_SHIELD = 6; // aguanta un golpe
+    const ITEM_REMOTE = 7; // detonador
 
     // --- VARIABLES DE ESTADO PRINCIPALES ---
     const canvas = document.getElementById('gameCanvas');
@@ -790,6 +937,8 @@
     function setupInput() {
       window.addEventListener('keydown', (e) => {
         if (shopOpen()) { if (e.code === 'Escape') closeShop(); return; }
+        if (!document.getElementById('missions').classList.contains('hidden')) { if (e.code === 'Escape') closeMissions(); return; }
+        if (e.code === 'KeyE') { detonateRemote(); return; }
         if (['KeyP', 'Escape'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
         if (gameState === 'PAUSED' && ['Space', 'Enter'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
         if (['ArrowUp', 'KeyW'].includes(e.code)) { keys.up = true; e.preventDefault(); }
@@ -860,6 +1009,13 @@
       // Botones de pantallas
       document.getElementById('btn-shop').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openShop(); });
       document.getElementById('btn-shop-close').addEventListener('click', closeShop);
+      document.getElementById('btn-missions').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); openMissions(); });
+      document.getElementById('btn-missions-close').addEventListener('click', closeMissions);
+      document.getElementById('btn-music').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); prefs.music = !prefs.music; savePrefs(); });
+      document.getElementById('btn-vibe').addEventListener('click', (e) => { e.currentTarget.blur(); prefs.vibe = !prefs.vibe; savePrefs(); vibrate(40); });
+      document.getElementById('t-remote').addEventListener('pointerdown', (e) => { e.preventDefault(); detonateRemote(); });
+      document.querySelectorAll('.btn-share').forEach(b => b.addEventListener('click', shareScore));
+      savePrefs();
       saveWallet();
       document.getElementById('btn-pause').addEventListener('click', (e) => { e.currentTarget.blur(); togglePause(); });
       document.getElementById('btn-resume').addEventListener('click', togglePause);
@@ -923,6 +1079,9 @@
               else if (itemRoll < 0.24) itemsGrid[r][c] = ITEM_FIRE;
               else if (itemRoll < 0.32) itemsGrid[r][c] = ITEM_SPEED;
               else if (itemRoll < 0.38) itemsGrid[r][c] = ITEM_HEART;
+              else if (itemRoll < 0.41) itemsGrid[r][c] = ITEM_KICK;
+              else if (itemRoll < 0.45) itemsGrid[r][c] = ITEM_SHIELD;
+              else if (itemRoll < 0.48) itemsGrid[r][c] = ITEM_REMOTE;
             } else {
               grid[r][c] = TILE_EMPTY;
             }
@@ -943,9 +1102,11 @@
         spawnBlueSlime(bossLevel && i === 0 ? 'jefe' : null);
       }
       if (bossLevel) {
-        floatingTexts.push({ text: '¡JEFE! 👑', x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, color: '#fb7185', life: 2.0 });
+        floatingTexts.push({ text: `${world().boss.name} 👑`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, color: '#fb7185', life: 2.0 });
       }
 
+      floatingTexts.push({ text: `${world().name} · Nivel ${level}`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 60, color: '#f1f5f9', life: 2.0 });
+      mission('level', level);
       updateHUD();
     }
 
@@ -968,7 +1129,7 @@
             y: r + 0.5,
             dirX: Math.random() < 0.5 ? 1 : -1,
             dirY: 0,
-            speed: (1.4 + Math.min(level * 0.15, 0.9)) * ENEMY_TYPES[type].speed,
+            speed: (1.4 + Math.min(level * 0.15, 0.9)) * (type === 'jefe' ? world().boss.speed : ENEMY_TYPES[type].speed),
             squash: 1,
             animOffset: Math.random() * 10
           });
@@ -985,6 +1146,8 @@
       player.maxBombs = 1;
       player.fireRange = 1;
       player.speed = 3.2;
+      player.kick = player.shield = player.remote = false;
+      document.getElementById('t-remote').hidden = true;
       document.getElementById('screen-start').classList.add('hidden');
       document.getElementById('screen-gameover').classList.add('hidden');
       document.getElementById('screen-victory').classList.add('hidden');
@@ -1021,7 +1184,7 @@
       bombs.push({
         cellX,
         cellY,
-        timer: 2.5, // 2.5 segundos para detonar
+        timer: player.remote ? 8 : 2.5, // con detonador esperan más
         range: player.fireRange,
         scale: 1,
         fuse: 0
@@ -1034,6 +1197,7 @@
     // --- DETONACIÓN Y PROPAGACIÓN DE FUEGO ---
     function detonateBomb(bomb) {
       sound.explosion();
+      vibrate(40);
 
       // Efecto de temblor en pantalla
       screenShake = 8;
@@ -1069,6 +1233,7 @@
             createBlockDebris(cx, cy);
             createFireCell(cx, cy);
             score += 20;
+            mission('block');
 
             // Si tenía ítem, se revela
             if (itemsGrid[cy][cx] !== ITEM_NONE) {
@@ -1187,6 +1352,7 @@
         if (!isBlocked(nextX, player.y, radius, player.x, player.y)) {
           player.x = nextX;
         } else {
+          tryKick(Math.sign(moveX), 0);
           // Asistencia de esquina: alinear al centro de la fila si está cerca
           const targetY = Math.floor(player.y) + 0.5;
           const diffY = targetY - player.y;
@@ -1202,6 +1368,7 @@
         if (!isBlocked(player.x, nextY, radius, player.x, player.y)) {
           player.y = nextY;
         } else {
+          tryKick(0, Math.sign(moveY));
           // Asistencia de esquina en X
           const targetX = Math.floor(player.x) + 0.5;
           const diffX = targetX - player.x;
@@ -1232,6 +1399,7 @@
       for (let i = bombs.length - 1; i >= 0; i--) {
         const b = bombs[i];
         b.timer -= dt;
+        slideBomb(b, dt);
         b.fuse += dt * 10;
         b.scale = 1 + Math.sin(b.timer * 12) * 0.08;
 
@@ -1264,9 +1432,9 @@
               en.hurt = boss ? 1.2 : 0.8; // aguanta el golpe
               if (boss) {
                 enemies.push({
-                  type: 'normal', hp: 1, hurt: 1.2, target: null,
+                  type: world().boss.minion, hp: ENEMY_TYPES[world().boss.minion].hp, hurt: 1.2, target: null,
                   x: Math.floor(en.x) + 0.5, y: Math.floor(en.y) + 0.5,
-                  dirX: 0, dirY: 0, speed: 1.6, squash: 1, animOffset: Math.random() * 10
+                  dirX: 0, dirY: 0, speed: 1.6 * ENEMY_TYPES[world().boss.minion].speed, squash: 1, animOffset: Math.random() * 10
                 });
                 updateHUD();
               }
@@ -1276,6 +1444,8 @@
             spawnSlimeSplatter(en.x, en.y);
             enemies.splice(j, 1);
             score += boss ? 1000 : 150;
+            mission('kill');
+            if (boss) mission('boss');
             wallet.coins += COIN_VALUE[en.type];
             floatingTexts.push({ text: '+' + COIN_VALUE[en.type] + ' 🪙', x: en.x * CELL_SIZE, y: en.y * CELL_SIZE - 10, color: '#fde047', life: 1.0 });
             saveWallet();
@@ -1444,6 +1614,7 @@
     function applyPowerup(type) {
       sound.powerup();
       score += 75;
+      mission('item');
 
       const px = player.x * CELL_SIZE;
       const py = player.y * CELL_SIZE;
@@ -1460,6 +1631,19 @@
         player.speed = Math.min(player.speed + 0.5, 5.2);
         floatingTexts.push({ text: '+VELOCIDAD! ⚡', x: px, y: py - 10, color: '#ffd600', life: 1.0 });
         spawnBurstParticles(px, py, '#ffd600');
+      } else if (type === ITEM_KICK) {
+        player.kick = true;
+        floatingTexts.push({ text: '¡PATADA! 👟', x: px, y: py - 10, color: '#38bdf8', life: 1.0 });
+        spawnBurstParticles(px, py, '#38bdf8');
+      } else if (type === ITEM_SHIELD) {
+        player.shield = true;
+        floatingTexts.push({ text: '¡ESCUDO! 🛡️', x: px, y: py - 10, color: '#a5f3fc', life: 1.0 });
+        spawnBurstParticles(px, py, '#a5f3fc');
+      } else if (type === ITEM_REMOTE) {
+        player.remote = true;
+        document.getElementById('t-remote').hidden = false;
+        floatingTexts.push({ text: '¡DETONADOR! 🎇', x: px, y: py - 10, color: '#fb923c', life: 1.0 });
+        spawnBurstParticles(px, py, '#fb923c');
       } else if (type === ITEM_HEART) {
         lives = Math.min(lives + 1, 5);
         floatingTexts.push({ text: '+1 VIDA! ❤️', x: px, y: py - 10, color: '#ff4081', life: 1.0 });
@@ -1487,6 +1671,14 @@
 
     // Daño al Jugador
     function damagePlayer() {
+      vibrate(150);
+      if (player.shield) {
+        player.shield = false;
+        player.invulnerable = 1.5;
+        floatingTexts.push({ text: '¡ESCUDO ROTO!', x: player.x * CELL_SIZE, y: player.y * CELL_SIZE - 12, color: '#a5f3fc', life: 1.0 });
+        sound.playerHurt();
+        return;
+      }
       lives--;
       sound.playerHurt();
       player.invulnerable = 2.0; // 2 segundos de parpadeo invencible
@@ -1524,6 +1716,7 @@
     function triggerVictory() {
       if (gameState !== 'PLAYING') return; // p. ej. si el jugador acaba de morir
       gameState = 'VICTORY';
+      mission('win');
       sound.victory();
       document.getElementById('victory-score').textContent = score;
       document.getElementById('screen-victory').classList.remove('hidden');
@@ -1565,7 +1758,7 @@
           const y = r * CELL_SIZE;
 
           // Cuadrícula ajedrezada sutil de suelo de piedra
-          ctx.fillStyle = (r + c) % 2 === 0 ? '#131926' : '#101521';
+          ctx.fillStyle = world().floor[(r + c) % 2];
           ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
 
           // Detalles de las baldosas
@@ -1645,11 +1838,11 @@
 
     // Dibujar Muro Indestructible (Piedra oscura con bisel metálico)
     function drawSolidWall(x, y) {
-      ctx.fillStyle = '#1e2638';
+      ctx.fillStyle = world().wall[0];
       ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
 
       // Bisel superior brillante
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = world().wall[1];
       ctx.fillRect(x, y, CELL_SIZE, 3);
       ctx.fillRect(x, y, 3, CELL_SIZE);
 
@@ -1669,15 +1862,15 @@
     // Dibujar Bloque Destructible (Ladrillos mágicos de roca volcánica)
     function drawDestructibleBlock(x, y) {
       // Base de ladrillo cálido
-      ctx.fillStyle = '#7c2d12';
+      ctx.fillStyle = world().block[0];
       ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
 
       // Brillo superior
-      ctx.fillStyle = '#9a3412';
+      ctx.fillStyle = world().block[1];
       ctx.fillRect(x + 2, y + 2, CELL_SIZE - 4, 4);
 
       // Líneas de argamasa / grietas brillantes
-      ctx.fillStyle = '#ff7849';
+      ctx.fillStyle = world().block[2];
       ctx.fillRect(x + 4, y + Math.floor(CELL_SIZE / 2), CELL_SIZE - 8, 2);
       ctx.fillRect(x + Math.floor(CELL_SIZE / 3), y + 4, 2, Math.floor(CELL_SIZE / 2) - 4);
       ctx.fillRect(x + Math.floor(CELL_SIZE * 0.7), y + Math.floor(CELL_SIZE / 2), 2, Math.floor(CELL_SIZE / 2) - 4);
@@ -1724,6 +1917,12 @@
         auraColor = 'rgba(255, 23, 68, 0.4)';
         icon = '❤️';
         label = '+VIDA';
+      } else if (type === ITEM_KICK) {
+        mainColor = '#38bdf8'; auraColor = 'rgba(56, 189, 248, 0.4)'; icon = '👟'; label = 'PATADA';
+      } else if (type === ITEM_SHIELD) {
+        mainColor = '#a5f3fc'; auraColor = 'rgba(165, 243, 252, 0.4)'; icon = '🛡️'; label = 'ESCUDO';
+      } else if (type === ITEM_REMOTE) {
+        mainColor = '#fb923c'; auraColor = 'rgba(251, 146, 60, 0.4)'; icon = '🎇'; label = 'DETONAR';
       } else if (type === ITEM_BOMB) {
         mainColor = '#b388ff';
         auraColor = 'rgba(179, 136, 255, 0.4)';
@@ -1766,8 +1965,8 @@
 
     // Dibujar Bomba con mecha encendida y chispas
     function drawBomb(b) {
-      const cx = (b.cellX + 0.5) * CELL_SIZE;
-      const cy = (b.cellY + 0.5) * CELL_SIZE;
+      const cx = (b.cellX + (b.ox || 0) + 0.5) * CELL_SIZE;
+      const cy = (b.cellY + (b.oy || 0) + 0.5) * CELL_SIZE;
 
       ctx.save();
       ctx.translate(cx, cy);
@@ -1869,6 +2068,14 @@
       ctx.beginPath();
       ctx.ellipse(0, 13, 11 * s, 5 / s, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      if (player.shield) {
+        ctx.strokeStyle = '#a5f3fc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -3, 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
       // Animación de la punta de fuego que se agita
       const tipSway = Math.sin(animTime * 8) * 3 + (player.isMoving ? (player.facing === 'left' ? 4 : -4) : 0);
@@ -1974,7 +2181,7 @@
 
       ctx.save();
       ctx.translate(ex, ey);
-      const [light, mid, dark] = ENEMY_TYPES[en.type].colors;
+      const [light, mid, dark] = en.type === 'jefe' ? world().boss.colors : ENEMY_TYPES[en.type].colors;
       if (en.type === 'fantasma') ctx.globalAlpha = 0.75;
       if (en.hurt > 0 && Math.floor(animTime * 14) % 2 === 0) ctx.globalAlpha = 0.3;
       if (en.type === 'duro' && en.hp > 1) ctx.scale(1.15, 1.15);
