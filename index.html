@@ -347,6 +347,12 @@
       </div>
     </div>
 
+    <div class="hud">
+      <div class="hud-stat">NIVEL <span id="hud-level" class="hud-val">1</span></div>
+      <div class="hud-stat">🏆 <span id="hud-record" class="hud-val">0000</span></div>
+      <button id="btn-pause" class="btn-small-toggle">⏸ Pausa</button>
+    </div>
+
     <!-- Contenedor del Lienzo y Overlays -->
     <div class="canvas-container" id="canvas-container">
       <canvas id="gameCanvas" width="560" height="411"></canvas>
@@ -367,6 +373,12 @@
           Usa <span class="key-badge">WASD</span> o <span class="key-badge">Flechas</span> para moverte<br>
           Presiona <span class="key-badge">Espacio</span> para soltar una bomba
         </div>
+      </div>
+
+      <!-- Pantalla de Pausa -->
+      <div id="screen-pause" class="overlay-screen hidden">
+        <div class="game-title">Pausa</div>
+        <button id="btn-resume" class="btn"><span>▶ CONTINUAR</span></button>
       </div>
 
       <!-- Pantalla de Game Over -->
@@ -559,6 +571,8 @@
     let gameState = 'START'; // 'START' | 'PLAYING' | 'GAMEOVER' | 'VICTORY'
     let level = 1;
     let score = 0;
+    let record = 0;
+    try { record = Number(localStorage.getItem('fsb-record')) || 0; } catch (e) {}
     let lives = 3;
     let grid = [];
     let itemsGrid = [];
@@ -599,6 +613,8 @@
 
     function setupInput() {
       window.addEventListener('keydown', (e) => {
+        if (['KeyP', 'Escape'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
+        if (gameState === 'PAUSED' && ['Space', 'Enter'].includes(e.code)) { togglePause(); e.preventDefault(); return; }
         if (['ArrowUp', 'KeyW'].includes(e.code)) { keys.up = true; e.preventDefault(); }
         if (['ArrowDown', 'KeyS'].includes(e.code)) { keys.down = true; e.preventDefault(); }
         if (['ArrowLeft', 'KeyA'].includes(e.code)) { keys.left = true; e.preventDefault(); }
@@ -655,9 +671,26 @@
       });
 
       // Botones de pantallas
+      document.getElementById('btn-pause').addEventListener('click', (e) => { e.currentTarget.blur(); togglePause(); });
+      document.getElementById('btn-resume').addEventListener('click', togglePause);
+      // Pausa automática al salir de la pestaña o de la app
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && gameState === 'PLAYING') togglePause();
+      });
       document.getElementById('btn-start').addEventListener('click', () => { sound.init(); startGame(); });
       document.getElementById('btn-restart').addEventListener('click', () => { sound.init(); restartGame(); });
       document.getElementById('btn-next').addEventListener('click', () => { sound.init(); nextLevel(); });
+    }
+
+    function togglePause() {
+      if (gameState === 'PLAYING') gameState = 'PAUSED';
+      else if (gameState === 'PAUSED') gameState = 'PLAYING';
+      else return;
+      releaseKeys();
+      // Si el último enemigo cayó justo antes de pausar, completar la victoria
+      clearTimeout(victoryTimer);
+      if (gameState === 'PLAYING' && enemies.length === 0) victoryTimer = setTimeout(triggerVictory, 400);
+      document.getElementById('screen-pause').classList.toggle('hidden', gameState !== 'PAUSED');
     }
 
     // --- INICIALIZACIÓN DE NIVEL Y MAPA ---
@@ -915,6 +948,7 @@
     let screenShake = 0;
 
     function update(dt) {
+      if (gameState === 'PAUSED') return;
       animTime += dt;
       if (screenShake > 0) {
         screenShake = Math.max(0, screenShake - dt * 25);
@@ -1256,6 +1290,12 @@
     }
 
     function updateHUD() {
+      if (score > record) {
+        record = score;
+        try { localStorage.setItem('fsb-record', record); } catch (e) {}
+      }
+      document.getElementById('hud-level').textContent = level;
+      document.getElementById('hud-record').textContent = record.toString().padStart(4, '0');
       document.getElementById('hud-lives').textContent = '♥'.repeat(Math.max(0, lives));
       document.getElementById('hud-score').textContent = score.toString().padStart(4, '0');
       document.getElementById('hud-bombs').textContent = `${bombs.length}/${player.maxBombs}`;
@@ -1268,7 +1308,7 @@
       ctx.save();
 
       // Aplicar temblor de pantalla si hay explosión
-      if (screenShake > 0) {
+      if (screenShake > 0 && gameState !== 'PAUSED') {
         const shakeX = (Math.random() - 0.5) * screenShake;
         const shakeY = (Math.random() - 0.5) * screenShake;
         ctx.translate(shakeX, shakeY);
@@ -1333,7 +1373,7 @@
       }
 
       // Dibujar Flame Slime (Jugador)
-      if (gameState === 'PLAYING' || gameState === 'START' || gameState === 'VICTORY') {
+      if (gameState === 'PLAYING' || gameState === 'START' || gameState === 'VICTORY' || gameState === 'PAUSED') {
         drawFlameSlimePlayer();
       }
 
