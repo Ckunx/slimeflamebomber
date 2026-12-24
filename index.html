@@ -307,6 +307,21 @@
       margin: 12px 0 20px;
     }
 
+    /* Guía del juego y pie de página */
+    .guide, footer {
+      width: 100%;
+      max-width: 584px;
+      margin-top: 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .guide h2 { color: var(--accent-gold); font-size: 17px; margin: 18px 0 6px; }
+    .guide p { margin-bottom: 8px; }
+    .guide ul { padding-left: 20px; }
+    footer { font-size: 12px; text-align: center; }
+    footer a { color: var(--accent-blue); }
+
     /* Pantallas compactas en móvil para que quepan sobre el lienzo */
     @media (max-width: 600px) {
       .overlay-screen { padding: 8px; justify-content: safe center; overflow-y: auto; }
@@ -420,6 +435,39 @@
       </div>
     </div>
   </div>
+
+  <main class="guide">
+    <h1 style="font-size: 20px; color: var(--text-light);">Flame Slime Bomber: juego de bombas online y gratis</h1>
+    <p>Controlas a un slime de fuego en un laberinto lleno de bloques y slimes azules. Coloca bombas para abrirte camino y elimina a todos los enemigos para pasar de nivel. Se juega en el navegador, en ordenador o en móvil, sin instalar nada.</p>
+
+    <h2>Cómo jugar</h2>
+    <ul>
+      <li>En ordenador: muévete con WASD o las flechas, pon bombas con Espacio y pausa con P o Esc.</li>
+      <li>En móvil: usa la cruceta, el botón de bomba y el botón de pausa.</li>
+      <li>Cada bomba explota a los 2,5 segundos en forma de cruz y puede detonar otras bombas.</li>
+      <li>Los muros de piedra resisten las explosiones; los bloques de ladrillo se rompen.</li>
+      <li>Tu propio fuego también te hace daño. Empiezas con 3 vidas.</li>
+    </ul>
+
+    <h2>Potenciadores</h2>
+    <p>Algunos bloques esconden mejoras:</p>
+    <ul>
+      <li>💣 Bomba: puedes colocar una más a la vez (hasta 5).</li>
+      <li>🔥 Fuego: aumenta el alcance de la explosión (hasta 5).</li>
+      <li>⚡ Velocidad: te mueves más rápido.</li>
+      <li>❤️ Vida: recuperas o ganas una vida (hasta 5).</li>
+    </ul>
+
+    <h2>Puntuación</h2>
+    <p>Bloque roto: 20 puntos. Potenciador: 75. Slime azul: 150. Nivel superado: 500. Tu récord se guarda en este navegador.</p>
+
+    <h2>Consejos</h2>
+    <ul>
+      <li>Antes de poner una bomba, piensa por dónde vas a escapar.</li>
+      <li>Usa las esquinas: las explosiones no giran.</li>
+      <li>En cada nivel los slimes son más rápidos, hasta un máximo, así que consigue pronto potenciadores.</li>
+    </ul>
+  </main>
 
   <script>
     /**
@@ -1812,11 +1860,8 @@
     });
   </script>
   <footer>
-    <hr>
-    <p style="font-size: 12px; color: #666; text-align: center;">
-        Utilizamos cookies propias y de terceros para gestionar la publicidad y analizar el tráfico web. Si continúas navegando, consideramos que aceptas su uso.
-Puedes encontrarme en tiktok https://www.tiktok.com/@coleccionistadefuego
-    </p>
-</footer>
+    <p>Este sitio usa cookies propias y de terceros para mostrar publicidad.</p>
+    <p><a href="Privacy.html">Política de privacidad</a> · <a href="https://www.tiktok.com/@coleccionistadefuego" target="_blank" rel="noopener">TikTok</a></p>
+  </footer>
 </body>
 </html>
