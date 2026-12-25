@@ -554,7 +554,7 @@
     </ul>
 
     <h2>Mundos y misiones</h2>
-    <p>Cada 5 niveles cambia el mundo: Mazmorra, Hielo, Lava y Bosque, cada uno con su jefe. Además, cada día hay tres misiones que dan monedas.</p>
+    <p>Cada 5 niveles cambia el mundo. Hay 14 mundos con jefe propio, desde la Mazmorra hasta el Castillo Oscuro, y 70 niveles con mapa propio. Además, cada día hay tres misiones que dan monedas.</p>
 
     <p>Cuando llegas a un mundo nuevo, puedes continuar desde él en tus próximas partidas.</p>
 
@@ -705,7 +705,27 @@
       { name: 'Lava', floor: ['#2a1210', '#220e0c'], wall: ['#3a2a28', '#6b4a44'], block: ['#57534e', '#78716c', '#f97316'],
         boss: { name: 'Señor del Magma', colors: ['#fca5a5', '#7f1d1d', '#1c1917'], minion: 'fantasma', speed: 0.75 }, notes: [165, 196, 233, 196, 147, 175, 208, 175] },
       { name: 'Bosque', floor: ['#14281a', '#102216'], wall: ['#3f3a24', '#6b6440'], block: ['#166534', '#22a04a', '#86efac'],
-        boss: { name: 'Guardián del Bosque', colors: ['#ecfccb', '#4d7c0f', '#1a2e05'], minion: 'duro', speed: 0.7 }, notes: [262, 330, 392, 440, 392, 330, 294, 330] }
+        boss: { name: 'Guardián del Bosque', colors: ['#ecfccb', '#4d7c0f', '#1a2e05'], minion: 'duro', speed: 0.7 }, notes: [262, 330, 392, 440, 392, 330, 294, 330] },
+      { name: 'Espacio', floor: ['#0b0820', '#070517'], wall: ['#1e1b4b', '#6366f1'], block: ['#4c1d95', '#6d28d9', '#c4b5fd'],
+        boss: { name: 'Devorador Estelar', colors: ['#c4b5fd', '#4338ca', '#0f0a2a'], minion: 'fantasma', speed: 0.85 }, notes: [196, 294, 392, 494, 440, 330, 262, 330] },
+      { name: 'Desierto', floor: ['#4a3517', '#423013'], wall: ['#8a6a2f', '#d9b36c'], block: ['#b45309', '#d97706', '#fcd34d'],
+        boss: { name: 'Faraón Arenoso', colors: ['#fef3c7', '#d97706', '#451a03'], minion: 'rapido', speed: 0.8 }, notes: [294, 311, 370, 392, 440, 392, 370, 311] },
+      { name: 'Océano', floor: ['#06283d', '#052236'], wall: ['#0f4c75', '#3282b8'], block: ['#0e7490', '#06b6d4', '#a5f3fc'],
+        boss: { name: 'Kraken Abisal', colors: ['#a5f3fc', '#0e7490', '#042f2e'], minion: 'normal', speed: 0.85 }, notes: [262, 294, 349, 392, 349, 294, 262, 220] },
+      { name: 'Caramelo', floor: ['#4a1d3f', '#421938'], wall: ['#9d174d', '#f9a8d4'], block: ['#db2777', '#f472b6', '#fbcfe8'],
+        boss: { name: 'Reina Gominola', colors: ['#fdf2f8', '#ec4899', '#831843'], minion: 'rapido', speed: 0.85 }, notes: [392, 440, 494, 587, 494, 440, 392, 330] },
+      { name: 'Cementerio', floor: ['#161a16', '#121512'], wall: ['#3f4a3f', '#8a968a'], block: ['#44403c', '#78716c', '#d6d3d1'],
+        boss: { name: 'Señor de las Sombras', colors: ['#e5e7eb', '#4b5563', '#030712'], minion: 'fantasma', speed: 0.8 }, notes: [220, 208, 175, 165, 175, 208, 220, 165] },
+      { name: 'Nubes', floor: ['#2b4a6f', '#284466'], wall: ['#94a3b8', '#f1f5f9'], block: ['#bfdbfe', '#e0f2fe', '#ffffff'],
+        boss: { name: 'Titán del Trueno', colors: ['#fefce8', '#94a3b8', '#1e293b'], minion: 'rapido', speed: 0.95 }, notes: [523, 494, 440, 392, 440, 494, 523, 587] },
+      { name: 'Cueva de Cristal', floor: ['#1d1133', '#190e2c'], wall: ['#4c1d95', '#a78bfa'], block: ['#7c3aed', '#a855f7', '#e9d5ff'],
+        boss: { name: 'Gólem de Amatista', colors: ['#f5d0fe', '#a21caf', '#3b0764'], minion: 'duro', speed: 0.7 }, notes: [330, 415, 494, 622, 494, 415, 330, 247] },
+      { name: 'Selva Tóxica', floor: ['#1a2e05', '#162704'], wall: ['#365314', '#84cc16'], block: ['#4d7c0f', '#65a30d', '#d9f99d'],
+        boss: { name: 'Planta Voraz', colors: ['#f7fee7', '#65a30d', '#14532d'], minion: 'duro', speed: 0.75 }, notes: [247, 294, 330, 294, 370, 330, 294, 220] },
+      { name: 'Fábrica', floor: ['#1f2430', '#1b202b'], wall: ['#475569', '#f59e0b'], block: ['#92400e', '#64748b', '#fbbf24'],
+        boss: { name: 'Coloso de Hierro', colors: ['#f1f5f9', '#64748b', '#0f172a'], minion: 'duro', speed: 0.8 }, notes: [147, 147, 196, 147, 220, 147, 196, 175] },
+      { name: 'Castillo Oscuro', floor: ['#150a0f', '#11080c'], wall: ['#2a0f1a', '#7f1d1d'], block: ['#450a0a', '#7f1d1d', '#ef4444'],
+        boss: { name: 'Emperador del Fuego Negro', colors: ['#fca5a5', '#450a0a', '#000000'], minion: 'fantasma', speed: 0.9 }, notes: [175, 208, 262, 247, 175, 165, 208, 147] }
     ];
     const world = () => WORLDS[Math.floor((level - 1) / 5) % WORLDS.length];
 
@@ -1350,6 +1370,83 @@
     // --- INICIALIZACIÓN DE NIVEL Y MAPA ---
     let victoryTimer = null;
 
+    // --- 70 NIVELES CON MAPA FIJO: [nombre, enemigos, mapa] ---
+    // Enemigos: n normal, r rápido, d duro, f fantasma, J jefe. Mapa: # muro, b bloque, . libre.
+    // Cada fila es la mitad izquierda y el centro; la derecha es su reflejo.
+    const LEVELS = [
+      ['Claro', 'nnn', '....... .#.#.#. ..bbb.. .#b#b#. ..bbb.. .#b#b#. ..bbb.. .#.#.#. .......'],
+      ['Pasillos', 'nnnn', '.....b. .####b. ..bbbb. b#####. ..b.b.. .#####b .bbbb.. .####b. .....b.'],
+      ['La cruz', 'nnnr', '...bbb. .#bbbb. .bb#bb. bbbb#b. bb####. bbbb#b. .bb#bb. .#bbbb. ...bbb.'],
+      ['Cuatro salas', 'nnrr', '...b#.. ..bb#b. bbbbbbb .bb.#b. ##b###b .bb.#b. bbbbbbb .bb.#b. ...b#..'],
+      ['Trono carmesí', 'Jnr', '....... .##bb.. .#bbbb. ..b.... .bb.#.. ..b.... .#bbbb. .##bb.. .......'],
+      ['Lago helado', 'rrnn', '..bbbbb .bb...b bb..#.b b..###. b.##### b..###. bb..#.b .bb...b ..bbbbb'],
+      ['Cristales', 'rrrnn', '...#b.. .#bbb#. .bb#bb. #bbbbb# .b#b#b. #bbbbb# .bb#bb. .#bbb#. ...#b..'],
+      ['Grietas', 'drrnn', '..b#... .bb#.b. bbbbbb# ##b#bb. ..bbbb. .b#b##b bbbb... .b#bb#. ...b#..'],
+      ['Iglú', 'ddrnn', '....... ..##### .b#bbbb .b#b### .bbbb.. .b#b### .b#bbbb ..##b## .......'],
+      ['Corazón de hielo', 'Jrr', '..bbbb. .#b##b. bbbbbbb b#bb#.b b#b.... b#bb#.b bbbbbbb .#b##b. ..bbbb.'],
+      ['Coladas', 'ffnnr', '...b... .#bbb#. ###b### ..bbbb. .b###b. ..bbbb. ###b### .#bbb#. ...b...'],
+      ['Cráter', 'ffddn', '..bbbbb .bb###b bb#...b b#..b.. b#.b#b. b#..b.. bb#...b .bb#b#b ..bbbbb'],
+      ['Zigzag', 'fffrr', '....#.. .##.#b. ..b.#b. .#b.bb. b#b###. .#bbb#. ..b##b. ###bbb. .....#.'],
+      ['Forja', 'fdddr', '...bbb. .#.#b#. .bbbbbb b#b#b## bbbbbbb b#b#b## .bbbbbb .#.#b#. ...bbb.'],
+      ['Volcán', 'Jfdd', '....... .bbbbbb .b##b## .b#.... .bbb.## .b#.... .b##b## .bbbbbb .......'],
+      ['Sendero', 'ddrrf', '..bbb#. .#b.b#. bbb.bbb .###b#b ...b... b###b#b bbb.bbb .#b.b#. ..bbb#.'],
+      ['Arboleda', 'ddfrrn', '...b.b. .#b#b#b .bbbbb. b#b#b#b .bbbbb. b#b#b#b .bbbbb. .#b#b#b ...b.b.'],
+      ['Laberinto', 'ffrrdd', '.....b. .###.#. .#bbbb. .#b###b bbbbbb. .#b###b .#bbbb. .###.#. .....b.'],
+      ['Raíces', 'ffffdd', '..b.... .#b###. bbbbb#b #.#bbbb bb##b#. #.#bbbb bbbbb#b .#b###. ..b....'],
+      ['Gran árbol', 'Jddr', '..bbbbb .bbb##b bb#bbbb b##bb## bbbbb## b##bbb# bb#bbb# .bbbbb# ..bbbbb'],
+      ['Cinturón', 'fffddrr', '...bb.. .b#bb#b bbb..bb .#.##.# bbbbbbb .#.##.# bbb..bb .b#bb#b ...bb..'],
+      ['Órbita', 'ffddrrr', '....... .bbbbbb .b##### .b#bbbb .bbb##. .b#bbbb .b##### .bbbbbb .......'],
+      ['Agujero negro', 'ffffddr', '..bbbbb .bbbbbb bbb##bb bb#...b bb#.#.b bb#...b bbb##bb .bbbbbb ..bbbbb'],
+      ['Constelación', 'ffffdddr', '...b... .#bbb#. bbb#bbb b#bbb#b bbb#bbb b#bbb#b bbb#bbb .#bbb#. ...b...'],
+      ['El Devorador', 'Jffd', '....... .#bbb#. .bb.bb. .b..#.. .bbb... .b..#.. .bb.bb. .#bbb#. .......'],
+      ['', 'nnrrd', '....bbb ..#b.#. .....b. b.#bb#b ..bb.bb ..#..#. b.b.... bb#..#. ..b....'],
+      ['', 'nrrddf', '..bbb.b ..#..#b .bbb.b. .b#bb#. bb.b... ..#..#. b.b.... b.#b.#b ..b.b.b'],
+      ['', 'rrddff', '....... ..#.b#. bbb..b. ..#.b#b bb....b bb#bb#. bbbbbb. bb#.b#. bbb...b'],
+      ['', 'rrdddff', '....b.b ..#..#. bbb..b. bb#bb#b bbbbbb. bb#bb#b b..b... b.#.b#b .bbb.b.'],
+      ['', 'Jrdf', '..bb..b ..#..#. bbbb.b. b.#.b#. .bb.b.b bb#b.#b .bbbbbb b.#.b#b bbb.bbb'],
+      ['', 'nnrrd', '..b...b ..b.... ##.###b .....b. b...bbb bb..... ##b###b ....bb. bbb.b..'],
+      ['', 'nrrddf', '....... .bbbb.b ##b###b ....... b.b...b bbbb..b ##b###. ...b.b. b.bb..b'],
+      ['', 'rrddff', '......b ..bb.b. ##b###b bbb.b.b bbbb.b. bb.bb.. ##.###b b..b.bb b...b.b'],
+      ['', 'rrdddff', '...b.bb .bb.b.b ##.###. b..bb.b bbbb.bb .bb..bb ##b###b b.bb... b..b.b.'],
+      ['', 'Jrdf', '....bbb .bbb.bb ##b###b b.bb.b. ...bb.b ...b.b. ##.###b ..b.bbb ..bbbbb'],
+      ['', 'nnrrd', '..bbb.. .#b..#b .b....b b.b#.b. ...b... .#..b#. ....... .b.#b.. .b.b..b'],
+      ['', 'nrrddf', '..b.b.. .#...#b ...b.bb .b.#b.b ..b..b. .#b..#b .b.b.bb ..b#bb. ....bb.'],
+      ['', 'rrddff', '....b.. .#...#. b.b.... bbb#.b. b.bbbbb b#...#. b.bb... bbb#... .bb...b'],
+      ['', 'rrdddff', '....... .#b..#. bbb..bb bbb#..b bb.b.bb b#.bb#b b.bbbbb ...#.b. ......b'],
+      ['', 'Jrdf', '..bbbb. .#b.b#. .b..bbb bb.#bb. bb.bbbb b#.bb#b bb..b.. bbb#b.b .b..b.b'],
+      ['', 'nnrrd', '......b ...b.bb .#b#.#. bb.bb.b bb..bb. b#b#b#. bb..bb. b.b.bbb .#.#b#b'],
+      ['', 'nrrddf', '....b.. ....b.b b#.#b#b b..bbb. ..b..bb b#b#.#b b.b.bb. .bbb..b b#b#b#.'],
+      ['', 'rrddff', '..b..bb .bb.bb. .#b#.#. bbbb... .bb..bb b#.#b#. ...b..b .b.bbb. b#.#b#b'],
+      ['', 'rrdddff', '...b.bb ..bbb.b b#b#.#. ....bbb ..bbbbb b#.#b#. .b...b. .bbbb.b b#b#b#.'],
+      ['', 'Jrdf', '..b.bb. .bbbbbb b#b#b#. b..b... b..bbbb b#b#b#b .bb..b. bb..... .#b#b#b'],
+      ['', 'nnrrdf', '...b.bb .#.#b#. .bbb.bb ...b.bb ..bbbb. .#.#.#. bb.b.bb .bbbb.. ..b....'],
+      ['', 'nrrddff', '.....bb .#.#.#b b.b.b.. b....b. ..b.bb. b#b#.#b .bbb.b. .b.b..b .b.b.b.'],
+      ['', 'rrddfff', '..bb.b. .#.#b#b bb.b... bb..bbb .b..b.b b#b#b#b bbb...b .bbb.bb b..bb..'],
+      ['', 'rrdddfff', '..bbbbb .#.#.#. b...b.. b..b..b b..b.b. b#.#.#. bbb.b.. .b...b. .b.bb.b'],
+      ['', 'Jrdf', '...b.bb .#.#b#. b..b.bb b..b.b. bb.b..b .#.#b#b ...bbbb bbb.b.b ....bb.'],
+      ['', 'nnrrdf', '....... ...#bb. .....b. .b.bb#b ..b...b ...bb#b ..b...b .b.#bb. .bb.b..'],
+      ['', 'nrrddff', '..bbb.. ...#..b bbb..b. .bb.b#b b....bb ...bb#b .bb..bb ..b#..b ...bb.b'],
+      ['', 'rrddfff', '....bbb .bb#.b. b..b.b. ..bbb#. b..b..b b..bb#. ...bbb. .b.#..b .bb.bbb'],
+      ['', 'rrdddfff', '..bbbbb ...#bb. bb.bbb. .bbbb#b b.b..b. b.b.b#b b.bb.b. bb.#.bb b.b..b.'],
+      ['', 'Jrdf', '..bbb.. ...#.b. .bbbbbb bbbb.#b bbb.bb. .b.bb#. bbb..b. .bb#.bb .bbb.b.'],
+      ['', 'nnrrdf', '....... ...#.bb b.b#.b. b.b#..b ....... ..b#... ...#b.b ...#b.b b.b..b.'],
+      ['', 'nrrddff', '..bbb.. .b.#... ..b#bb. b..#.b. .b..... .b.#..b ...#..b bbb#.bb b.b...b'],
+      ['', 'rrddfff', '..bbb.b .b.#.b. ...#b.b .bb#b.b b..b... bbb#bbb bb.#b.. bbb#.bb .....bb'],
+      ['', 'rrdddfff', '..b.bb. ..b#b.. .bb#.b. b.b#.bb b..bbb. .bb#.bb bbb#bbb bb.#b.b bb.b.b.'],
+      ['', 'Jrdf', '..bb..b .bb#.bb bbb#b.. bb.#.bb .bb..b. bb.#bbb ..b#bb. .bb#b.b .bb..bb'],
+      ['', 'nnrrdr', '....b.b .###.#. ..bb... b###.#. bb.b.bb b###.#b bbb.... .###b#. .....bb'],
+      ['', 'nrrddfr', '..b.b.. .###b#. b.bbbbb .###b#. b.bbb.b b###.#b .....b. .###.#. ...b...'],
+      ['', 'rrddffr', '..bb..b .###b#b .bbbbb. .###.#. .b..b.. .###.#b ....b.b b###b#. .b.b.b.'],
+      ['', 'rrdddffr', '....bb. .###b#b bbbb.bb b###.#. bb.bbbb b###.#. bb.b... b###b#. b..bbbb'],
+      ['', 'Jrdf', '...bbbb .###b#. b..bbbb b###.#b .b..bb. .###.#. .bbb.bb .###b#b ..bbb..'],
+      ['', 'nnrrdr', '....bbb ..##### ..#b.bb .b#b... bbb.b.b ..#.b.. ..#b..b b.##### bb.b.bb'],
+      ['', 'nrrddfr', '......b ..##### b.#b.b. ..#.bb. bbb.bb. ..#.b.b ..#b... ..##### ..bb..b'],
+      ['', 'rrddffr', '...b..b ..##### b.#..bb ..#.b.b bbb..bb bb#bbbb bb#b... bb##### bb.b.b.'],
+      ['', 'rrdddffr', '..b..bb ..##### ..#bb.b ..#.b.b .bbb..b ..#b.b. b.#.bb. ..##### b.bb..b'],
+      ['', 'Jrdf', '..bb.b. .b##### ..#.bbb bb#.bb. bbbb.b. bb#.bb. .b#..bb b.##### bbb.b.b']
+    ];
+    const ENEMY_CODES = { n: 'normal', r: 'rapido', d: 'duro', f: 'fantasma', J: 'jefe' };
+
     function initLevel() {
       clearTimeout(victoryTimer);
       floatingTexts = [];
@@ -1358,6 +1455,9 @@
       bombs = [];
       fireParticles = [];
       particles = [];
+
+      const design = LEVELS[level - 1];
+      const map = design && design[2].split(' ').map(half => half + [...half.slice(0, 6)].reverse().join(''));
 
       for (let r = 0; r < ROWS; r++) {
         grid[r] = [];
@@ -1369,8 +1469,8 @@
           if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
             grid[r][c] = TILE_WALL;
           }
-          // Columnas fijas indestructibles (como en Bomberman original)
-          else if (r % 2 === 0 && c % 2 === 0) {
+          // Columnas fijas (al azar) o muros del mapa diseñado
+          else if (map ? map[r - 1][c - 1] === '#' : r % 2 === 0 && c % 2 === 0) {
             grid[r][c] = TILE_WALL;
           }
           // Zona de inicio segura para el jugador (arriba-izquierda)
@@ -1379,7 +1479,7 @@
           }
           // Resto: probabilidad de bloque destructible
           else {
-            if (Math.random() < 0.65) {
+            if (map ? map[r - 1][c - 1] === 'b' : Math.random() < 0.65) {
               grid[r][c] = TILE_BLOCK;
               // Probabilidad de esconder un ítem
               const itemRoll = Math.random();
@@ -1405,15 +1505,19 @@
       // Generar Slimes Azules enemigos según el nivel
       enemies = [];
       const bossLevel = level % 5 === 0;
-      const enemyCount = bossLevel ? 3 : Math.min(3 + level * 2, 9);
-      for (let i = 0; i < enemyCount; i++) {
-        spawnBlueSlime(bossLevel && i === 0 ? 'jefe' : null);
+      if (design) {
+        [...design[1]].forEach(code => spawnDesigned(ENEMY_CODES[code]));
+      } else {
+        const enemyCount = bossLevel ? 3 : Math.min(3 + level * 2, 9);
+        for (let i = 0; i < enemyCount; i++) {
+          spawnBlueSlime(bossLevel && i === 0 ? 'jefe' : null);
+        }
       }
       if (bossLevel) {
         floatingTexts.push({ text: `${world().boss.name} 👑`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, color: '#fb7185', life: 2.0 });
       }
 
-      floatingTexts.push({ text: `${world().name} · Nivel ${level}`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 60, color: '#f1f5f9', life: 2.0 });
+      floatingTexts.push({ text: `${world().name} · Nivel ${level}${design && design[0] ? ' · ' + design[0] : ''}`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 60, color: '#f1f5f9', life: 2.0 });
       if (startLevel === 1) mission('level', level);
       else achievement('level', level);
       trail = [];
@@ -1421,13 +1525,30 @@
       updateHUD();
     }
 
-    function spawnBlueSlime(forcedType) {
+    // En los niveles diseñados siempre salen todos: si no hay hueco, se abre uno en un bloque
+    function spawnDesigned(type) {
+      const cells = [];
+      for (let r = 1; r < ROWS - 1; r++) {
+        for (let c = 1; c < COLS - 1; c++) {
+          const taken = enemies.some(e => Math.floor(e.x) === c && Math.floor(e.y) === r);
+          if (grid[r][c] !== TILE_WALL && !taken && Math.hypot(c - 1, r - 1) > 5) cells.push({ c, r });
+        }
+      }
+      const free = cells.filter(o => grid[o.r][o.c] === TILE_EMPTY);
+      const pool = free.length ? free : cells;
+      const { c, r } = pool[Math.floor(Math.random() * pool.length)];
+      grid[r][c] = TILE_EMPTY;
+      itemsGrid[r][c] = ITEM_NONE;
+      spawnBlueSlime(type, { c, r });
+    }
+
+    function spawnBlueSlime(forcedType, cell) {
       // Buscar una celda vacía lejos del jugador
       for (let tries = 0; tries < 200; tries++) {
-        const c = Math.floor(Math.random() * (COLS - 2)) + 1;
-        const r = Math.floor(Math.random() * (ROWS - 2)) + 1;
+        const c = cell ? cell.c : Math.floor(Math.random() * (COLS - 2)) + 1;
+        const r = cell ? cell.r : Math.floor(Math.random() * (ROWS - 2)) + 1;
         const dist = Math.hypot(c - player.x, r - player.y);
-        if (grid[r][c] === TILE_EMPTY && dist > 5) {
+        if (cell || (grid[r][c] === TILE_EMPTY && dist > 5)) {
           // Tipos nuevos según el nivel: rápido (2), duro (3) y fantasma (4)
           const tipos = ['normal', 'rapido', 'duro', 'fantasma'].slice(0, Math.min(level, 4));
           const type = forcedType || tipos[enemies.length % tipos.length];
