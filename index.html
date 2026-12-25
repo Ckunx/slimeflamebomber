@@ -777,7 +777,17 @@
       { stat: 'boss',  goal: 4,   name: 'Rey de los mundos',text: 'Derrota 4 jefes',         reward: 600 },
       { stat: 'combo', goal: 3,   name: 'Carambola',        text: 'Haz un combo x3',         reward: 150 },
       { stat: 'level', goal: 6,   name: 'Explorador',       text: 'Llega al Hielo',          reward: 150 },
-      { stat: 'level', goal: 16,  name: 'Aventurero',       text: 'Llega al Bosque',         reward: 400 }
+      { stat: 'level', goal: 16,  name: 'Aventurero',       text: 'Llega al Bosque',         reward: 400 },
+      { stat: 'bomb', goal: 200, name: 'Bombardero', text: 'Pon 200 bombas', reward: 120 },
+      { stat: 'win', goal: 25, name: 'Imparable', text: 'Supera 25 niveles', reward: 300 },
+      { stat: 'win', goal: 70, name: 'Conquistador', text: 'Supera 70 niveles', reward: 1000 },
+      { stat: 'level', goal: 26, name: 'Nómada', text: 'Llega al Desierto', reward: 500 },
+      { stat: 'level', goal: 46, name: 'Trotamundos', text: 'Llega a las Nubes', reward: 700 },
+      { stat: 'level', goal: 66, name: 'A las puertas', text: 'Llega al Castillo Oscuro', reward: 1000 },
+      { stat: 'boss', goal: 10, name: 'Cazador de jefes', text: 'Derrota 10 jefes', reward: 900 },
+      { stat: 'combo', goal: 5, name: 'Maestro del combo', text: 'Haz un combo x5', reward: 300 },
+      { stat: 'kill', goal: 1000, name: 'Exterminador', text: 'Derrota 1000 enemigos', reward: 900 },
+      { stat: 'skin', goal: 10, name: 'Presumido', text: 'Compra 10 artículos en la tienda', reward: 250 }
     ];
     let awards = { stats: {}, done: [] };
     try { awards = JSON.parse(localStorage.getItem('fsb-logros')) || awards; } catch (e) {}
@@ -1153,6 +1163,7 @@
               if (wallet.coins < item.price) return;
               wallet.coins -= item.price;
               wallet.owned.push(key);
+              achievement('skin');
               sound.powerup();
             }
             wallet.equipped[cat] = item.id;
@@ -1614,6 +1625,7 @@
       // Verificar límite de bombas simultáneas
       if (bombs.length >= player.maxBombs) return;
 
+      achievement('bomb');
       bombs.push({
         cellX,
         cellY,
