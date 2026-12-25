@@ -352,6 +352,8 @@
     .btn-continue[hidden] { display: none; }
     .tutorial { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: space-between; background: rgba(7, 10, 16, 0.9); border: 1px solid var(--accent-gold); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; }
     .tutorial[hidden] { display: none; }
+    .swatch-icon { display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .mission.done { border-color: var(--accent-gold); }
     .swatch { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #94a3b8; }
 
     /* Pantallas compactas en móvil para que quepan sobre el lienzo */
@@ -424,6 +426,7 @@
         <button id="btn-start" class="btn">
           <span>▶ INICIAR JUEGO</span>
         </button>
+        <button class="btn btn-gift" style="margin-top: 8px;"></button>
         <button class="btn btn-continue" style="margin-top: 8px;" hidden></button>
         <div class="controls-hint">
           Usa <span class="key-badge">WASD</span> o <span class="key-badge">Flechas</span> para moverte<br>
@@ -490,6 +493,14 @@
     </div>
   </div>
 
+  <div id="awards" class="shop hidden">
+    <div class="shop-box">
+      <div class="game-title">Logros</div>
+      <div id="award-list"></div>
+      <button id="btn-awards-close" class="btn" style="margin-top: 20px;">Cerrar</button>
+    </div>
+  </div>
+
   <div id="missions" class="shop hidden">
     <div class="shop-box">
       <div class="game-title">Misiones de hoy</div>
@@ -503,6 +514,8 @@
       <div class="game-title">Menú</div>
       <button id="btn-shop" class="btn">🛒 Tienda</button>
       <button id="btn-missions" class="btn">🎯 Misiones</button>
+      <button id="btn-awards" class="btn">🏅 Logros</button>
+      <button class="btn btn-gift"></button>
       <button id="btn-music" class="btn">🎵 Música: sí</button>
       <button id="btn-vibe" class="btn">📳 Vibración: sí</button>
       <button id="btn-menu-close" class="btn-small-toggle">Cerrar</button>
@@ -541,9 +554,11 @@
     </ul>
 
     <h2>Mundos y misiones</h2>
-    <p>Cada 5 niveles cambia el mundo: Mazmorra, Hielo, Lava y Bosque, cada uno con su jefe. Además, cada día hay tres misiones que dan monedas.</p>
+    <p>Cada 5 niveles cambia el mundo. Hay 14 mundos con jefe propio, desde la Mazmorra hasta el Castillo Oscuro, y 70 niveles con mapa propio. Además, cada día hay tres misiones que dan monedas.</p>
 
     <p>Cuando llegas a un mundo nuevo, puedes continuar desde él en tus próximas partidas.</p>
+
+    <p>También hay logros, un regalo diario que crece si vuelves días seguidos y monedas extra por derrotar varios enemigos a la vez. En la tienda encontrarás skins, sombreros y estelas.</p>
 
     <h2>Puntuación</h2>
     <p>Bloque roto: 20 puntos. Potenciador: 75. Slime azul: 150. Nivel superado: 500. Tu récord se guarda en este navegador.</p>
@@ -690,7 +705,27 @@
       { name: 'Lava', floor: ['#2a1210', '#220e0c'], wall: ['#3a2a28', '#6b4a44'], block: ['#57534e', '#78716c', '#f97316'],
         boss: { name: 'Señor del Magma', colors: ['#fca5a5', '#7f1d1d', '#1c1917'], minion: 'fantasma', speed: 0.75 }, notes: [165, 196, 233, 196, 147, 175, 208, 175] },
       { name: 'Bosque', floor: ['#14281a', '#102216'], wall: ['#3f3a24', '#6b6440'], block: ['#166534', '#22a04a', '#86efac'],
-        boss: { name: 'Guardián del Bosque', colors: ['#ecfccb', '#4d7c0f', '#1a2e05'], minion: 'duro', speed: 0.7 }, notes: [262, 330, 392, 440, 392, 330, 294, 330] }
+        boss: { name: 'Guardián del Bosque', colors: ['#ecfccb', '#4d7c0f', '#1a2e05'], minion: 'duro', speed: 0.7 }, notes: [262, 330, 392, 440, 392, 330, 294, 330] },
+      { name: 'Espacio', floor: ['#0b0820', '#070517'], wall: ['#1e1b4b', '#6366f1'], block: ['#4c1d95', '#6d28d9', '#c4b5fd'],
+        boss: { name: 'Devorador Estelar', colors: ['#c4b5fd', '#4338ca', '#0f0a2a'], minion: 'fantasma', speed: 0.85 }, notes: [196, 294, 392, 494, 440, 330, 262, 330] },
+      { name: 'Desierto', floor: ['#4a3517', '#423013'], wall: ['#8a6a2f', '#d9b36c'], block: ['#b45309', '#d97706', '#fcd34d'],
+        boss: { name: 'Faraón Arenoso', colors: ['#fef3c7', '#d97706', '#451a03'], minion: 'rapido', speed: 0.8 }, notes: [294, 311, 370, 392, 440, 392, 370, 311] },
+      { name: 'Océano', floor: ['#06283d', '#052236'], wall: ['#0f4c75', '#3282b8'], block: ['#0e7490', '#06b6d4', '#a5f3fc'],
+        boss: { name: 'Kraken Abisal', colors: ['#a5f3fc', '#0e7490', '#042f2e'], minion: 'normal', speed: 0.85 }, notes: [262, 294, 349, 392, 349, 294, 262, 220] },
+      { name: 'Caramelo', floor: ['#4a1d3f', '#421938'], wall: ['#9d174d', '#f9a8d4'], block: ['#db2777', '#f472b6', '#fbcfe8'],
+        boss: { name: 'Reina Gominola', colors: ['#fdf2f8', '#ec4899', '#831843'], minion: 'rapido', speed: 0.85 }, notes: [392, 440, 494, 587, 494, 440, 392, 330] },
+      { name: 'Cementerio', floor: ['#161a16', '#121512'], wall: ['#3f4a3f', '#8a968a'], block: ['#44403c', '#78716c', '#d6d3d1'],
+        boss: { name: 'Señor de las Sombras', colors: ['#e5e7eb', '#4b5563', '#030712'], minion: 'fantasma', speed: 0.8 }, notes: [220, 208, 175, 165, 175, 208, 220, 165] },
+      { name: 'Nubes', floor: ['#2b4a6f', '#284466'], wall: ['#94a3b8', '#f1f5f9'], block: ['#bfdbfe', '#e0f2fe', '#ffffff'],
+        boss: { name: 'Titán del Trueno', colors: ['#fefce8', '#94a3b8', '#1e293b'], minion: 'rapido', speed: 0.95 }, notes: [523, 494, 440, 392, 440, 494, 523, 587] },
+      { name: 'Cueva de Cristal', floor: ['#1d1133', '#190e2c'], wall: ['#4c1d95', '#a78bfa'], block: ['#7c3aed', '#a855f7', '#e9d5ff'],
+        boss: { name: 'Gólem de Amatista', colors: ['#f5d0fe', '#a21caf', '#3b0764'], minion: 'duro', speed: 0.7 }, notes: [330, 415, 494, 622, 494, 415, 330, 247] },
+      { name: 'Selva Tóxica', floor: ['#1a2e05', '#162704'], wall: ['#365314', '#84cc16'], block: ['#4d7c0f', '#65a30d', '#d9f99d'],
+        boss: { name: 'Planta Voraz', colors: ['#f7fee7', '#65a30d', '#14532d'], minion: 'duro', speed: 0.75 }, notes: [247, 294, 330, 294, 370, 330, 294, 220] },
+      { name: 'Fábrica', floor: ['#1f2430', '#1b202b'], wall: ['#475569', '#f59e0b'], block: ['#92400e', '#64748b', '#fbbf24'],
+        boss: { name: 'Coloso de Hierro', colors: ['#f1f5f9', '#64748b', '#0f172a'], minion: 'duro', speed: 0.8 }, notes: [147, 147, 196, 147, 220, 147, 196, 175] },
+      { name: 'Castillo Oscuro', floor: ['#150a0f', '#11080c'], wall: ['#2a0f1a', '#7f1d1d'], block: ['#450a0a', '#7f1d1d', '#ef4444'],
+        boss: { name: 'Emperador del Fuego Negro', colors: ['#fca5a5', '#450a0a', '#000000'], minion: 'fantasma', speed: 0.9 }, notes: [175, 208, 262, 247, 175, 165, 208, 147] }
     ];
     const world = () => WORLDS[Math.floor((level - 1) / 5) % WORLDS.length];
 
@@ -731,7 +766,177 @@
       const start = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
       return [0, 1, 2].map(i => MISSION_POOL[(start + i * 2) % MISSION_POOL.length]);
     }
+    // --- LOGROS: se conservan para siempre ---
+    const ACHIEVEMENTS = [
+      { stat: 'kill',  goal: 1,   name: 'Primera chispa',   text: 'Derrota 1 enemigo',       reward: 20 },
+      { stat: 'kill',  goal: 100, name: 'Cazaslimes',       text: 'Derrota 100 enemigos',    reward: 150 },
+      { stat: 'kill',  goal: 500, name: 'Leyenda de fuego', text: 'Derrota 500 enemigos',    reward: 500 },
+      { stat: 'block', goal: 200, name: 'Demoledor',        text: 'Rompe 200 bloques',       reward: 120 },
+      { stat: 'item',  goal: 50,  name: 'Coleccionista',    text: 'Recoge 50 potenciadores', reward: 150 },
+      { stat: 'boss',  goal: 1,   name: 'Matagigantes',     text: 'Derrota a un jefe',       reward: 150 },
+      { stat: 'boss',  goal: 4,   name: 'Rey de los mundos',text: 'Derrota 4 jefes',         reward: 600 },
+      { stat: 'combo', goal: 3,   name: 'Carambola',        text: 'Haz un combo x3',         reward: 150 },
+      { stat: 'level', goal: 6,   name: 'Explorador',       text: 'Llega al Hielo',          reward: 150 },
+      { stat: 'level', goal: 16,  name: 'Aventurero',       text: 'Llega al Bosque',         reward: 400 },
+      { stat: 'bomb', goal: 200, name: 'Bombardero', text: 'Pon 200 bombas', reward: 120 },
+      { stat: 'win', goal: 25, name: 'Imparable', text: 'Supera 25 niveles', reward: 300 },
+      { stat: 'win', goal: 70, name: 'Conquistador', text: 'Supera 70 niveles', reward: 1000 },
+      { stat: 'level', goal: 26, name: 'Nómada', text: 'Llega al Desierto', reward: 500 },
+      { stat: 'level', goal: 46, name: 'Trotamundos', text: 'Llega a las Nubes', reward: 700 },
+      { stat: 'level', goal: 66, name: 'A las puertas', text: 'Llega al Castillo Oscuro', reward: 1000 },
+      { stat: 'boss', goal: 10, name: 'Cazador de jefes', text: 'Derrota 10 jefes', reward: 900 },
+      { stat: 'combo', goal: 5, name: 'Maestro del combo', text: 'Haz un combo x5', reward: 300 },
+      { stat: 'kill', goal: 1000, name: 'Exterminador', text: 'Derrota 1000 enemigos', reward: 900 },
+      { stat: 'skin', goal: 10, name: 'Presumido', text: 'Compra 10 artículos en la tienda', reward: 250 }
+    ];
+    let awards = { stats: {}, done: [] };
+    try { awards = JSON.parse(localStorage.getItem('fsb-logros')) || awards; } catch (e) {}
+    function saveAwards() { try { localStorage.setItem('fsb-logros', JSON.stringify(awards)); } catch (e) {} }
+    function achievement(id, value) {
+      const best = id === 'level' || id === 'combo'; // guardan el máximo; el resto suma
+      awards.stats[id] = best ? Math.max(awards.stats[id] || 0, value) : (awards.stats[id] || 0) + 1;
+      for (const a of ACHIEVEMENTS) {
+        if (a.stat !== id || awards.done.includes(a.name) || awards.stats[id] < a.goal) continue;
+        awards.done.push(a.name);
+        wallet.coins += a.reward;
+        saveWallet();
+        floatingTexts.push({ text: `🏅 ${a.name} +${a.reward} 🪙`, x: CANVAS_WIDTH / 2, y: 90, color: '#fde047', life: 2.5 });
+        sound.powerup();
+      }
+      saveAwards();
+    }
+    function openAwards() {
+      if (gameState === 'PLAYING') togglePause();
+      releaseKeys();
+      document.getElementById('award-list').innerHTML = `<p>${awards.done.length} de ${ACHIEVEMENTS.length} conseguidos</p>` +
+        ACHIEVEMENTS.map(a => {
+          const done = awards.done.includes(a.name);
+          const n = Math.min(awards.stats[a.stat] || 0, a.goal);
+          return `<div class="mission${done ? ' done' : ''}"><b>${done ? '🏅' : '🔒'} ${a.name}</b><br>${a.text} · ${done ? '✔' : n + ' / ' + a.goal} · 🪙 ${a.reward}</div>`;
+        }).join('');
+      document.getElementById('awards').classList.remove('hidden');
+    }
+    function closeAwards() { document.getElementById('awards').classList.add('hidden'); }
+
+    // --- REGALO DIARIO: crece si vuelves días seguidos ---
+    const dayKey = (offset = 0) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    };
+    let gift = { last: '', streak: 0 };
+    try { gift = JSON.parse(localStorage.getItem('fsb-regalo')) || gift; } catch (e) {}
+    const nextStreak = () => gift.last === dayKey(-1) ? gift.streak + 1 : 1;
+    const giftValue = () => 20 + 10 * (Math.min(nextStreak(), 7) - 1);
+    function updateGift() {
+      const claimed = gift.last === dayKey();
+      document.querySelectorAll('.btn-gift').forEach(b => {
+        b.disabled = claimed;
+        b.textContent = claimed ? '🎁 Regalo recogido, vuelve mañana' : `🎁 Regalo del día: ${giftValue()} 🪙`;
+      });
+    }
+    function claimGift() {
+      if (gift.last === dayKey()) return;
+      wallet.coins += giftValue();
+      gift = { last: dayKey(), streak: nextStreak() };
+      try { localStorage.setItem('fsb-regalo', JSON.stringify(gift)); } catch (e) {}
+      saveWallet();
+      sound.powerup();
+      updateGift();
+    }
+
+    // --- COMBOS: varios enemigos casi a la vez dan monedas extra ---
+    let combo = 0;
+    let lastKill = -10;
+    function registerKill(x, y) {
+      combo = animTime - lastKill < 0.6 ? combo + 1 : 1;
+      lastKill = animTime;
+      if (combo < 2) return;
+      const bonus = 5 * (combo - 1);
+      wallet.coins += bonus;
+      floatingTexts.push({ text: `¡COMBO x${combo}! +${bonus}`, x, y: y - 26, color: '#fb923c', life: 1.4 });
+      achievement('combo', combo);
+    }
+
+    // --- ESTELA DEL PERSONAJE ---
+    let trail = [];
+    let trailTimer = 0;
+    const equippedItem = (cat) => SKINS[cat].items.find(i => i.id === wallet.equipped[cat]) || SKINS[cat].items[0];
+    function updateTrail(dt) {
+      trail.forEach(t => t.life -= dt);
+      trail = trail.filter(t => t.life > 0);
+      trailTimer -= dt;
+      if (wallet.equipped.trail === 'nada' || !player.isMoving || trailTimer > 0) return;
+      trailTimer = 0.09;
+      trail.push({ x: player.x * CELL_SIZE + (Math.random() - 0.5) * 12, y: player.y * CELL_SIZE + 6 + (Math.random() - 0.5) * 8, life: 0.6 });
+    }
+    function drawTrail() {
+      const item = equippedItem('trail');
+      if (item.id === 'nada') return;
+      ctx.save();
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = item.color;
+      for (const t of trail) {
+        ctx.globalAlpha = Math.min(1, t.life * 2);
+        ctx.fillText(item.icon, t.x, t.y - (0.6 - t.life) * 12);
+      }
+      ctx.restore();
+    }
+
+    // Sombreros dibujados sobre la cabeza del slime
+    function drawHat(sway) {
+      const hat = wallet.equipped.hat;
+      if (hat === 'nada') return;
+      const shape = (color, points) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath();
+        ctx.fill();
+      };
+      const dot = (color, x, y, r) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      if (hat === 'gorro') {
+        shape('#dc2626', [[-10, -10], [10, -10], [3 + sway, -25]]);
+        shape('#ffffff', [[-12, -11], [12, -11], [12, -7], [-12, -7]]);
+        dot('#ffffff', 3 + sway, -25, 3);
+      } else if (hat === 'corona') {
+        shape('#facc15', [[-9, -9], [-10, -20], [-4, -14], [0, -23], [4, -14], [10, -20], [9, -9]]);
+        dot('#dc2626', 0, -13, 2);
+      } else if (hat === 'mago') {
+        shape('#4c1d95', [[-10, -10], [10, -10], [sway, -28]]);
+        shape('#4c1d95', [[-15, -10], [15, -10], [13, -7], [-13, -7]]);
+        dot('#fde047', -1, -16, 2);
+      } else if (hat === 'chistera') {
+        shape('#111827', [[-8, -25], [8, -25], [8, -10], [-8, -10]]);
+        shape('#111827', [[-13, -11], [13, -11], [13, -8], [-13, -8]]);
+        shape('#dc2626', [[-8, -15], [8, -15], [8, -12], [-8, -12]]);
+      } else if (hat === 'cascos') {
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+        dot('#2563eb', -13, -1, 4);
+        dot('#2563eb', 13, -1, 4);
+      } else if (hat === 'lazo') {
+        shape('#ec4899', [[2, -13], [13, -19], [13, -7]]);
+        shape('#ec4899', [[2, -13], [-9, -19], [-9, -7]]);
+        dot('#be185d', 2, -13, 3);
+      } else if (hat === 'cuernos') {
+        shape('#991b1b', [[-11, -6], [-14, -20], [-4, -11]]);
+        shape('#991b1b', [[11, -6], [14, -20], [4, -11]]);
+      }
+    }
+
     function mission(id, value) {
+      achievement(id, value);
       const m = todaysMissions().find(x => x.id === id);
       if (!m) return;
       const before = daily.progress[id] || 0;
@@ -857,7 +1062,11 @@
         { id: 'lava', name: 'Lava', price: 200, c: ['#450a0a', '#b91c1c', '#f97316', '#fde047'] },
         { id: 'choco', name: 'Chocolate', price: 220, c: ['#3f1d0b', '#78350f', '#b45309', '#fde68a'] },
         { id: 'galaxia', name: 'Galaxia', price: 400, c: ['#1e1b4b', '#7e22ce', '#ec4899', '#a5f3fc'] },
-        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ef4444', '#eab308', '#22c55e', '#3b82f6'], rainbow: true }
+        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ef4444', '#eab308', '#22c55e', '#3b82f6'], rainbow: true },
+        { id: 'navidad', name: 'Navidad', price: 250, c: ['#14532d', '#dc2626', '#ef4444', '#ffffff'] },
+        { id: 'electrico', name: 'Eléctrico', price: 350, c: ['#172554', '#2563eb', '#22d3ee', '#fef08a'] },
+        { id: 'sakura', name: 'Sakura', price: 450, c: ['#831843', '#f472b6', '#fbcfe8', '#ffffff'] },
+        { id: 'obsidiana', name: 'Obsidiana', price: 800, c: ['#000000', '#18181b', '#dc2626', '#fbbf24'] }
       ] },
       bomb: { title: 'Bombas', items: [
         { id: 'clasica',  name: 'Clásica',  price: 0,   c: ['#4a5568', '#1a202c', '#000000'] },
@@ -867,7 +1076,11 @@
         { id: 'sandia', name: 'Sandía', price: 120, c: ['#fca5a5', '#dc2626', '#14532d'] },
         { id: 'lava', name: 'Lava', price: 200, c: ['#fde047', '#ea580c', '#450a0a'] },
         { id: 'galaxia', name: 'Galaxia', price: 350, c: ['#f0abfc', '#6d28d9', '#0f0a2a'] },
-        { id: 'arcoiris', name: 'Arcoíris', price: 500, c: ['#fde047', '#ec4899', '#3b82f6'], rainbow: true }
+        { id: 'arcoiris', name: 'Arcoíris', price: 500, c: ['#fde047', '#ec4899', '#3b82f6'], rainbow: true },
+        { id: 'navidad', name: 'Bola navideña', price: 180, c: ['#fecaca', '#dc2626', '#14532d'] },
+        { id: 'toxica', name: 'Tóxica', price: 220, c: ['#ecfccb', '#65a30d', '#1a2e05'] },
+        { id: 'planeta', name: 'Planeta', price: 300, c: ['#bae6fd', '#2563eb', '#14532d'] },
+        { id: 'calabaza', name: 'Calabaza', price: 260, c: ['#fed7aa', '#ea580c', '#7c2d12'] }
       ] },
       fire: { title: 'Fuego de las bombas', items: [
         { id: 'clasico', name: 'Clásico', price: 0,   c: ['#ffffff', '#fff176', '#ff9800', '#f44336'] },
@@ -877,12 +1090,34 @@
         { id: 'rosa', name: 'Rosa', price: 150, c: ['#ffffff', '#fbcfe8', '#f472b6', '#be185d'] },
         { id: 'dorado', name: 'Dorado', price: 220, c: ['#ffffff', '#fef08a', '#eab308', '#854d0e'] },
         { id: 'sombra', name: 'Sombra', price: 350, c: ['#e2e8f0', '#94a3b8', '#475569', '#0f172a'] },
-        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ffffff', '#fde047', '#22d3ee', '#d946ef'], rainbow: true }
+        { id: 'arcoiris', name: 'Arcoíris', price: 600, c: ['#ffffff', '#fde047', '#22d3ee', '#d946ef'], rainbow: true },
+        { id: 'navidad', name: 'Navidad', price: 250, c: ['#ffffff', '#fca5a5', '#dc2626', '#14532d'] },
+        { id: 'nieve', name: 'Nevada', price: 200, c: ['#ffffff', '#e0f2fe', '#93c5fd', '#3b82f6'] },
+        { id: 'atardecer', name: 'Atardecer', price: 320, c: ['#fff7ed', '#fdba74', '#f43f5e', '#581c87'] },
+        { id: 'plasma', name: 'Plasma', price: 500, c: ['#ffffff', '#5eead4', '#8b5cf6', '#1e1b4b'] }
+      ] },
+      hat: { title: 'Sombreros', items: [
+        { id: 'nada', name: 'Sin nada', price: 0, icon: '🚫', c: [] },
+        { id: 'gorro', name: 'Gorro navideño', price: 150, icon: '🎅', c: [] },
+        { id: 'corona', name: 'Corona', price: 500, icon: '👑', c: [] },
+        { id: 'mago', name: 'Mago', price: 350, icon: '🧙', c: [] },
+        { id: 'cascos', name: 'Auriculares', price: 250, icon: '🎧', c: [] },
+        { id: 'lazo', name: 'Lazo', price: 120, icon: '🎀', c: [] },
+        { id: 'chistera', name: 'Chistera', price: 300, icon: '🎩', c: [] },
+        { id: 'cuernos', name: 'Cuernos', price: 400, icon: '😈', c: [] }
+      ] },
+      trail: { title: 'Estelas', items: [
+        { id: 'nada', name: 'Sin estela', price: 0, icon: '🚫', color: '#000', c: [] },
+        { id: 'chispas', name: 'Chispas', price: 150, icon: '✨', color: '#fde047', c: [] },
+        { id: 'corazones', name: 'Corazones', price: 300, icon: '❤', color: '#f472b6', c: [] },
+        { id: 'estrellas', name: 'Estrellas', price: 300, icon: '★', color: '#fef08a', c: [] },
+        { id: 'nieve', name: 'Nieve', price: 200, icon: '❄', color: '#e0f2fe', c: [] },
+        { id: 'notas', name: 'Música', price: 350, icon: '♪', color: '#a5f3fc', c: [] }
       ] }
     };
     const COIN_VALUE = { normal: 5, rapido: 8, duro: 12, fantasma: 15, jefe: 100 };
 
-    const wallet = { coins: 0, owned: [], equipped: { player: 'fuego', bomb: 'clasica', fire: 'clasico' } };
+    const wallet = { coins: 0, owned: [], equipped: { player: 'fuego', bomb: 'clasica', fire: 'clasico', hat: 'nada', trail: 'nada' } };
     try {
       const saved = JSON.parse(localStorage.getItem('fsb-tienda'));
       if (saved) {
@@ -918,13 +1153,17 @@
           btn.className = 'skin' + (equipped ? ' equipped' : '');
           btn.dataset.key = key;
           btn.disabled = !owned && wallet.coins < item.price;
-          btn.innerHTML = `<span class="swatch" style="background: radial-gradient(circle at 35% 35%, ${[...item.c].join(', ')})"></span>` +
+          const preview = item.icon
+            ? `<span class="swatch swatch-icon">${item.icon}</span>`
+            : `<span class="swatch" style="background: radial-gradient(circle at 35% 35%, ${item.c.join(', ')})"></span>`;
+          btn.innerHTML = preview +
             `<b>${item.name}</b><span>${equipped ? '✔ Puesta' : owned ? 'Usar' : '🪙 ' + item.price}</span>`;
           btn.addEventListener('click', () => {
             if (!owned) {
               if (wallet.coins < item.price) return;
               wallet.coins -= item.price;
               wallet.owned.push(key);
+              achievement('skin');
               sound.powerup();
             }
             wallet.equipped[cat] = item.id;
@@ -1020,6 +1259,7 @@
     function setupInput() {
       window.addEventListener('keydown', (e) => {
         if (!document.getElementById('menu').classList.contains('hidden')) { if (e.code === 'Escape') closeMenu(); return; }
+        if (!document.getElementById('awards').classList.contains('hidden')) { if (e.code === 'Escape') closeAwards(); return; }
         if (shopOpen()) { if (e.code === 'Escape') closeShop(); return; }
         if (!document.getElementById('missions').classList.contains('hidden')) { if (e.code === 'Escape') closeMissions(); return; }
         if (e.code === 'KeyE') { detonateRemote(); return; }
@@ -1104,6 +1344,10 @@
       document.getElementById('btn-shop-close').addEventListener('click', closeShop);
       document.getElementById('btn-missions').addEventListener('click', () => { closeMenu(); openMissions(); });
       document.getElementById('btn-missions-close').addEventListener('click', closeMissions);
+      document.getElementById('btn-awards').addEventListener('click', () => { closeMenu(); openAwards(); });
+      document.getElementById('btn-awards-close').addEventListener('click', closeAwards);
+      document.querySelectorAll('.btn-gift').forEach(b => b.addEventListener('click', () => { sound.init(); claimGift(); }));
+      updateGift();
       document.getElementById('btn-music').addEventListener('click', (e) => { e.currentTarget.blur(); sound.init(); prefs.music = !prefs.music; savePrefs(); });
       document.getElementById('btn-vibe').addEventListener('click', (e) => { e.currentTarget.blur(); prefs.vibe = !prefs.vibe; savePrefs(); vibrate(40); });
       document.getElementById('t-remote').addEventListener('pointerdown', (e) => { e.preventDefault(); detonateRemote(); });
@@ -1137,6 +1381,83 @@
     // --- INICIALIZACIÓN DE NIVEL Y MAPA ---
     let victoryTimer = null;
 
+    // --- 70 NIVELES CON MAPA FIJO: [nombre, enemigos, mapa] ---
+    // Enemigos: n normal, r rápido, d duro, f fantasma, J jefe. Mapa: # muro, b bloque, . libre.
+    // Cada fila es la mitad izquierda y el centro; la derecha es su reflejo.
+    const LEVELS = [
+      ['Claro', 'nnn', '....... .#.#.#. ..bbb.. .#b#b#. ..bbb.. .#b#b#. ..bbb.. .#.#.#. .......'],
+      ['Pasillos', 'nnnn', '.....b. .####b. ..bbbb. b#####. ..b.b.. .#####b .bbbb.. .####b. .....b.'],
+      ['La cruz', 'nnnr', '...bbb. .#bbbb. .bb#bb. bbbb#b. bb####. bbbb#b. .bb#bb. .#bbbb. ...bbb.'],
+      ['Cuatro salas', 'nnrr', '...b#.. ..bb#b. bbbbbbb .bb.#b. ##b###b .bb.#b. bbbbbbb .bb.#b. ...b#..'],
+      ['Trono carmesí', 'Jnr', '....... .##bb.. .#bbbb. ..b.... .bb.#.. ..b.... .#bbbb. .##bb.. .......'],
+      ['Lago helado', 'rrnn', '..bbbbb .bb...b bb..#.b b..###. b.##### b..###. bb..#.b .bb...b ..bbbbb'],
+      ['Cristales', 'rrrnn', '...#b.. .#bbb#. .bb#bb. #bbbbb# .b#b#b. #bbbbb# .bb#bb. .#bbb#. ...#b..'],
+      ['Grietas', 'drrnn', '..b#... .bb#.b. bbbbbb# ##b#bb. ..bbbb. .b#b##b bbbb... .b#bb#. ...b#..'],
+      ['Iglú', 'ddrnn', '....... ..##### .b#bbbb .b#b### .bbbb.. .b#b### .b#bbbb ..##b## .......'],
+      ['Corazón de hielo', 'Jrr', '..bbbb. .#b##b. bbbbbbb b#bb#.b b#b.... b#bb#.b bbbbbbb .#b##b. ..bbbb.'],
+      ['Coladas', 'ffnnr', '...b... .#bbb#. ###b### ..bbbb. .b###b. ..bbbb. ###b### .#bbb#. ...b...'],
+      ['Cráter', 'ffddn', '..bbbbb .bb###b bb#...b b#..b.. b#.b#b. b#..b.. bb#...b .bb#b#b ..bbbbb'],
+      ['Zigzag', 'fffrr', '....#.. .##.#b. ..b.#b. .#b.bb. b#b###. .#bbb#. ..b##b. ###bbb. .....#.'],
+      ['Forja', 'fdddr', '...bbb. .#.#b#. .bbbbbb b#b#b## bbbbbbb b#b#b## .bbbbbb .#.#b#. ...bbb.'],
+      ['Volcán', 'Jfdd', '....... .bbbbbb .b##b## .b#.... .bbb.## .b#.... .b##b## .bbbbbb .......'],
+      ['Sendero', 'ddrrf', '..bbb#. .#b.b#. bbb.bbb .###b#b ...b... b###b#b bbb.bbb .#b.b#. ..bbb#.'],
+      ['Arboleda', 'ddfrrn', '...b.b. .#b#b#b .bbbbb. b#b#b#b .bbbbb. b#b#b#b .bbbbb. .#b#b#b ...b.b.'],
+      ['Laberinto', 'ffrrdd', '.....b. .###.#. .#bbbb. .#b###b bbbbbb. .#b###b .#bbbb. .###.#. .....b.'],
+      ['Raíces', 'ffffdd', '..b.... .#b###. bbbbb#b #.#bbbb bb##b#. #.#bbbb bbbbb#b .#b###. ..b....'],
+      ['Gran árbol', 'Jddr', '..bbbbb .bbb##b bb#bbbb b##bb## bbbbb## b##bbb# bb#bbb# .bbbbb# ..bbbbb'],
+      ['Cinturón', 'fffddrr', '...bb.. .b#bb#b bbb..bb .#.##.# bbbbbbb .#.##.# bbb..bb .b#bb#b ...bb..'],
+      ['Órbita', 'ffddrrr', '....... .bbbbbb .b##### .b#bbbb .bbb##. .b#bbbb .b##### .bbbbbb .......'],
+      ['Agujero negro', 'ffffddr', '..bbbbb .bbbbbb bbb##bb bb#...b bb#.#.b bb#...b bbb##bb .bbbbbb ..bbbbb'],
+      ['Constelación', 'ffffdddr', '...b... .#bbb#. bbb#bbb b#bbb#b bbb#bbb b#bbb#b bbb#bbb .#bbb#. ...b...'],
+      ['El Devorador', 'Jffd', '....... .#bbb#. .bb.bb. .b..#.. .bbb... .b..#.. .bb.bb. .#bbb#. .......'],
+      ['', 'nnrrd', '....bbb ..#b.#. .....b. b.#bb#b ..bb.bb ..#..#. b.b.... bb#..#. ..b....'],
+      ['', 'nrrddf', '..bbb.b ..#..#b .bbb.b. .b#bb#. bb.b... ..#..#. b.b.... b.#b.#b ..b.b.b'],
+      ['', 'rrddff', '....... ..#.b#. bbb..b. ..#.b#b bb....b bb#bb#. bbbbbb. bb#.b#. bbb...b'],
+      ['', 'rrdddff', '....b.b ..#..#. bbb..b. bb#bb#b bbbbbb. bb#bb#b b..b... b.#.b#b .bbb.b.'],
+      ['', 'Jrdf', '..bb..b ..#..#. bbbb.b. b.#.b#. .bb.b.b bb#b.#b .bbbbbb b.#.b#b bbb.bbb'],
+      ['', 'nnrrd', '..b...b ..b.... ##.###b .....b. b...bbb bb..... ##b###b ....bb. bbb.b..'],
+      ['', 'nrrddf', '....... .bbbb.b ##b###b ....... b.b...b bbbb..b ##b###. ...b.b. b.bb..b'],
+      ['', 'rrddff', '......b ..bb.b. ##b###b bbb.b.b bbbb.b. bb.bb.. ##.###b b..b.bb b...b.b'],
+      ['', 'rrdddff', '...b.bb .bb.b.b ##.###. b..bb.b bbbb.bb .bb..bb ##b###b b.bb... b..b.b.'],
+      ['', 'Jrdf', '....bbb .bbb.bb ##b###b b.bb.b. ...bb.b ...b.b. ##.###b ..b.bbb ..bbbbb'],
+      ['', 'nnrrd', '..bbb.. .#b..#b .b....b b.b#.b. ...b... .#..b#. ....... .b.#b.. .b.b..b'],
+      ['', 'nrrddf', '..b.b.. .#...#b ...b.bb .b.#b.b ..b..b. .#b..#b .b.b.bb ..b#bb. ....bb.'],
+      ['', 'rrddff', '....b.. .#...#. b.b.... bbb#.b. b.bbbbb b#...#. b.bb... bbb#... .bb...b'],
+      ['', 'rrdddff', '....... .#b..#. bbb..bb bbb#..b bb.b.bb b#.bb#b b.bbbbb ...#.b. ......b'],
+      ['', 'Jrdf', '..bbbb. .#b.b#. .b..bbb bb.#bb. bb.bbbb b#.bb#b bb..b.. bbb#b.b .b..b.b'],
+      ['', 'nnrrd', '......b ...b.bb .#b#.#. bb.bb.b bb..bb. b#b#b#. bb..bb. b.b.bbb .#.#b#b'],
+      ['', 'nrrddf', '....b.. ....b.b b#.#b#b b..bbb. ..b..bb b#b#.#b b.b.bb. .bbb..b b#b#b#.'],
+      ['', 'rrddff', '..b..bb .bb.bb. .#b#.#. bbbb... .bb..bb b#.#b#. ...b..b .b.bbb. b#.#b#b'],
+      ['', 'rrdddff', '...b.bb ..bbb.b b#b#.#. ....bbb ..bbbbb b#.#b#. .b...b. .bbbb.b b#b#b#.'],
+      ['', 'Jrdf', '..b.bb. .bbbbbb b#b#b#. b..b... b..bbbb b#b#b#b .bb..b. bb..... .#b#b#b'],
+      ['', 'nnrrdf', '...b.bb .#.#b#. .bbb.bb ...b.bb ..bbbb. .#.#.#. bb.b.bb .bbbb.. ..b....'],
+      ['', 'nrrddff', '.....bb .#.#.#b b.b.b.. b....b. ..b.bb. b#b#.#b .bbb.b. .b.b..b .b.b.b.'],
+      ['', 'rrddfff', '..bb.b. .#.#b#b bb.b... bb..bbb .b..b.b b#b#b#b bbb...b .bbb.bb b..bb..'],
+      ['', 'rrdddfff', '..bbbbb .#.#.#. b...b.. b..b..b b..b.b. b#.#.#. bbb.b.. .b...b. .b.bb.b'],
+      ['', 'Jrdf', '...b.bb .#.#b#. b..b.bb b..b.b. bb.b..b .#.#b#b ...bbbb bbb.b.b ....bb.'],
+      ['', 'nnrrdf', '....... ...#bb. .....b. .b.bb#b ..b...b ...bb#b ..b...b .b.#bb. .bb.b..'],
+      ['', 'nrrddff', '..bbb.. ...#..b bbb..b. .bb.b#b b....bb ...bb#b .bb..bb ..b#..b ...bb.b'],
+      ['', 'rrddfff', '....bbb .bb#.b. b..b.b. ..bbb#. b..b..b b..bb#. ...bbb. .b.#..b .bb.bbb'],
+      ['', 'rrdddfff', '..bbbbb ...#bb. bb.bbb. .bbbb#b b.b..b. b.b.b#b b.bb.b. bb.#.bb b.b..b.'],
+      ['', 'Jrdf', '..bbb.. ...#.b. .bbbbbb bbbb.#b bbb.bb. .b.bb#. bbb..b. .bb#.bb .bbb.b.'],
+      ['', 'nnrrdf', '....... ...#.bb b.b#.b. b.b#..b ....... ..b#... ...#b.b ...#b.b b.b..b.'],
+      ['', 'nrrddff', '..bbb.. .b.#... ..b#bb. b..#.b. .b..... .b.#..b ...#..b bbb#.bb b.b...b'],
+      ['', 'rrddfff', '..bbb.b .b.#.b. ...#b.b .bb#b.b b..b... bbb#bbb bb.#b.. bbb#.bb .....bb'],
+      ['', 'rrdddfff', '..b.bb. ..b#b.. .bb#.b. b.b#.bb b..bbb. .bb#.bb bbb#bbb bb.#b.b bb.b.b.'],
+      ['', 'Jrdf', '..bb..b .bb#.bb bbb#b.. bb.#.bb .bb..b. bb.#bbb ..b#bb. .bb#b.b .bb..bb'],
+      ['', 'nnrrdr', '....b.b .###.#. ..bb... b###.#. bb.b.bb b###.#b bbb.... .###b#. .....bb'],
+      ['', 'nrrddfr', '..b.b.. .###b#. b.bbbbb .###b#. b.bbb.b b###.#b .....b. .###.#. ...b...'],
+      ['', 'rrddffr', '..bb..b .###b#b .bbbbb. .###.#. .b..b.. .###.#b ....b.b b###b#. .b.b.b.'],
+      ['', 'rrdddffr', '....bb. .###b#b bbbb.bb b###.#. bb.bbbb b###.#. bb.b... b###b#. b..bbbb'],
+      ['', 'Jrdf', '...bbbb .###b#. b..bbbb b###.#b .b..bb. .###.#. .bbb.bb .###b#b ..bbb..'],
+      ['', 'nnrrdr', '....bbb ..##### ..#b.bb .b#b... bbb.b.b ..#.b.. ..#b..b b.##### bb.b.bb'],
+      ['', 'nrrddfr', '......b ..##### b.#b.b. ..#.bb. bbb.bb. ..#.b.b ..#b... ..##### ..bb..b'],
+      ['', 'rrddffr', '...b..b ..##### b.#..bb ..#.b.b bbb..bb bb#bbbb bb#b... bb##### bb.b.b.'],
+      ['', 'rrdddffr', '..b..bb ..##### ..#bb.b ..#.b.b .bbb..b ..#b.b. b.#.bb. ..##### b.bb..b'],
+      ['', 'Jrdf', '..bb.b. .b##### ..#.bbb bb#.bb. bbbb.b. bb#.bb. .b#..bb b.##### bbb.b.b']
+    ];
+    const ENEMY_CODES = { n: 'normal', r: 'rapido', d: 'duro', f: 'fantasma', J: 'jefe' };
+
     function initLevel() {
       clearTimeout(victoryTimer);
       floatingTexts = [];
@@ -1145,6 +1466,9 @@
       bombs = [];
       fireParticles = [];
       particles = [];
+
+      const design = LEVELS[level - 1];
+      const map = design && design[2].split(' ').map(half => half + [...half.slice(0, 6)].reverse().join(''));
 
       for (let r = 0; r < ROWS; r++) {
         grid[r] = [];
@@ -1156,8 +1480,8 @@
           if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
             grid[r][c] = TILE_WALL;
           }
-          // Columnas fijas indestructibles (como en Bomberman original)
-          else if (r % 2 === 0 && c % 2 === 0) {
+          // Columnas fijas (al azar) o muros del mapa diseñado
+          else if (map ? map[r - 1][c - 1] === '#' : r % 2 === 0 && c % 2 === 0) {
             grid[r][c] = TILE_WALL;
           }
           // Zona de inicio segura para el jugador (arriba-izquierda)
@@ -1166,7 +1490,7 @@
           }
           // Resto: probabilidad de bloque destructible
           else {
-            if (Math.random() < 0.65) {
+            if (map ? map[r - 1][c - 1] === 'b' : Math.random() < 0.65) {
               grid[r][c] = TILE_BLOCK;
               // Probabilidad de esconder un ítem
               const itemRoll = Math.random();
@@ -1192,27 +1516,50 @@
       // Generar Slimes Azules enemigos según el nivel
       enemies = [];
       const bossLevel = level % 5 === 0;
-      const enemyCount = bossLevel ? 3 : Math.min(3 + level * 2, 9);
-      for (let i = 0; i < enemyCount; i++) {
-        spawnBlueSlime(bossLevel && i === 0 ? 'jefe' : null);
+      if (design) {
+        [...design[1]].forEach(code => spawnDesigned(ENEMY_CODES[code]));
+      } else {
+        const enemyCount = bossLevel ? 3 : Math.min(3 + level * 2, 9);
+        for (let i = 0; i < enemyCount; i++) {
+          spawnBlueSlime(bossLevel && i === 0 ? 'jefe' : null);
+        }
       }
       if (bossLevel) {
         floatingTexts.push({ text: `${world().boss.name} 👑`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2, color: '#fb7185', life: 2.0 });
       }
 
-      floatingTexts.push({ text: `${world().name} · Nivel ${level}`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 60, color: '#f1f5f9', life: 2.0 });
+      floatingTexts.push({ text: `${world().name} · Nivel ${level}${design && design[0] ? ' · ' + design[0] : ''}`, x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT - 60, color: '#f1f5f9', life: 2.0 });
       if (startLevel === 1) mission('level', level);
+      else achievement('level', level);
+      trail = [];
       saveCheckpoint();
       updateHUD();
     }
 
-    function spawnBlueSlime(forcedType) {
+    // En los niveles diseñados siempre salen todos: si no hay hueco, se abre uno en un bloque
+    function spawnDesigned(type) {
+      const cells = [];
+      for (let r = 1; r < ROWS - 1; r++) {
+        for (let c = 1; c < COLS - 1; c++) {
+          const taken = enemies.some(e => Math.floor(e.x) === c && Math.floor(e.y) === r);
+          if (grid[r][c] !== TILE_WALL && !taken && Math.hypot(c - 1, r - 1) > 5) cells.push({ c, r });
+        }
+      }
+      const free = cells.filter(o => grid[o.r][o.c] === TILE_EMPTY);
+      const pool = free.length ? free : cells;
+      const { c, r } = pool[Math.floor(Math.random() * pool.length)];
+      grid[r][c] = TILE_EMPTY;
+      itemsGrid[r][c] = ITEM_NONE;
+      spawnBlueSlime(type, { c, r });
+    }
+
+    function spawnBlueSlime(forcedType, cell) {
       // Buscar una celda vacía lejos del jugador
       for (let tries = 0; tries < 200; tries++) {
-        const c = Math.floor(Math.random() * (COLS - 2)) + 1;
-        const r = Math.floor(Math.random() * (ROWS - 2)) + 1;
+        const c = cell ? cell.c : Math.floor(Math.random() * (COLS - 2)) + 1;
+        const r = cell ? cell.r : Math.floor(Math.random() * (ROWS - 2)) + 1;
         const dist = Math.hypot(c - player.x, r - player.y);
-        if (grid[r][c] === TILE_EMPTY && dist > 5) {
+        if (cell || (grid[r][c] === TILE_EMPTY && dist > 5)) {
           // Tipos nuevos según el nivel: rápido (2), duro (3) y fantasma (4)
           const tipos = ['normal', 'rapido', 'duro', 'fantasma'].slice(0, Math.min(level, 4));
           const type = forcedType || tipos[enemies.length % tipos.length];
@@ -1278,6 +1625,7 @@
       // Verificar límite de bombas simultáneas
       if (bombs.length >= player.maxBombs) return;
 
+      achievement('bomb');
       bombs.push({
         cellX,
         cellY,
@@ -1426,6 +1774,7 @@
     function update(dt) {
       if (gameState === 'PAUSED') return;
       animTime += dt;
+      updateTrail(dt);
       if (screenShake > 0) {
         screenShake = Math.max(0, screenShake - dt * 25);
       }
@@ -1557,6 +1906,7 @@
             enemies.splice(j, 1);
             score += boss ? 1000 : 150;
             mission('kill');
+            registerKill(en.x * CELL_SIZE, en.y * CELL_SIZE);
             if (boss) mission('boss');
             wallet.coins += COIN_VALUE[en.type];
             floatingTexts.push({ text: '+' + COIN_VALUE[en.type] + ' 🪙', x: en.x * CELL_SIZE, y: en.y * CELL_SIZE - 10, color: '#fde047', life: 1.0 });
@@ -2172,6 +2522,7 @@
     // --- PERSONAJE PRINCIPAL: SLIME CON FORMA DE LLAMA DE FUEGO ---
     function drawFlameSlimePlayer() {
       // Si está invulnerable, parpadear
+      drawTrail();
       if (player.invulnerable > 0 && Math.floor(animTime * 14) % 2 === 0) {
         return;
       }
@@ -2289,6 +2640,8 @@
       ctx.beginPath();
       ctx.arc(eyeOffX, 6 + eyeOffY, 2.5, 0.1 * Math.PI, 0.9 * Math.PI);
       ctx.stroke();
+
+      drawHat(tipSway);
 
       ctx.restore();
     }
